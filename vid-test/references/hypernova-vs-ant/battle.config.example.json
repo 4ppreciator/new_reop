@@ -1,0 +1,38 @@
+{
+  "_comment": "새 대결마다 이 파일을 복사해 값만 바꾸면 된다. 타이밍은 레퍼런스(HYPERNOVA Sword vs Ant)를 그대로 따른다.",
+  "format": { "width": 1080, "height": 1920, "fps": 30, "duration": 11.3 },
+  "fighterA": {
+    "role": "winner",
+    "name": "HYPERNOVA Sword",
+    "nameColor": "#3FA9F5",
+    "sprite": "assets/images/fighterA.png",
+    "icon": "assets/images/fighterA_icon.png",
+    "theme": { "primary": "#36E0FF", "secondary": "#9B4DFF", "flash": "#FFFFFF" },
+    "statusLabels": ["GATHERING STARS", "SUPERNOVA"],
+    "gauges": [
+      { "label": "HYPERNOVA", "from": 0, "to": 0 },
+      { "label": "SUPERNOVA", "from": 0, "to": 99 }
+    ],
+    "ultimate": {
+      "name": "SUPERNOVA",
+      "motif": "우주: 은하 소용돌이, 망가 집중선, 보라 포털, X자 참격, 초신성 구체, 방사형 빛줄기"
+    }
+  },
+  "fighterB": {
+    "role": "loser",
+    "name": "Ant",
+    "nameColor": "#FF5A3C",
+    "sprite": "assets/images/fighterB.png",
+    "icon": "assets/images/fighterB_icon.png"
+  },
+  "events": {
+    "firstHit": { "at": 1.7, "target": "A", "damage": 14 },
+    "lockOn": { "at": 3.1 },
+    "cinematic": { "start": 3.47, "end": 5.2 },
+    "ko": { "at": 5.25, "target": "B" },
+    "whiteout": { "at": 7.75 },
+    "winTitle": { "at": 8.25, "line1": "HYPERNOVA SWORD", "line2": "WINS!" },
+    "endHold": { "at": 9.75 }
+  },
+  "audio": { "music": "assets/audio/battle_bgm.mp3", "dropAt": 3.3 }
+}
