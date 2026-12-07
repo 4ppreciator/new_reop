@@ -1,0 +1,17 @@
+{
+  "_comment": "한 판 = 이 파일 하나. 복사해서 matches/<상대>.json 으로 저장. skills 는 skills.json 의 ID, cast_text 는 비워도 됨.",
+  "champion": "blue-drum-sovereign",
+  "challenger": { "name": "______", "sprite": "assets/images/______.png", "nameColor": "#FF5A3C", "first_hit_damage": 14 },
+  "skills": {
+    "opening": "AUT-01",
+    "underdog_hit_response": "CAU-02",
+    "lock_on": "AUT-03",
+    "finisher": "CEL-01"
+  },
+  "cast_text": {
+    "AUT-01": "",
+    "CEL-01": ""
+  },
+  "win_title": { "line1": "청통대제", "line2": "WINS!" },
+  "format": { "width": 1080, "height": 1920, "fps": 30, "duration": 11.3 }
+}
