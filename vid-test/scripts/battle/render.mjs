@@ -14,7 +14,7 @@ const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 page.on('pageerror', e => { console.error('PAGE ERROR', e); process.exit(1); });
 await page.goto(url(path.join(here, 'render.html')));
 const info = await page.evaluate(([m, i, f]) => window.BATTLE.init(m, i, f), [match, images, fonts]);
-fs.writeFileSync(path.join(matchDir, 'cues.json'), JSON.stringify({ total: info.total, events: await page.evaluate(() => window.BATTLE.cues()) }, null, 1));
+fs.writeFileSync(path.join(matchDir, 'cues.json'), JSON.stringify({ total: info.total, ...(await page.evaluate(() => window.BATTLE.cues())) }, null, 1));
 console.log('duration', info.total.toFixed(2), 'frames', info.frames);
 const stills = arg('--stills');
 if (stills) {

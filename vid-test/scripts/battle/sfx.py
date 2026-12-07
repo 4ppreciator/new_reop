@@ -131,6 +131,9 @@ for e in cues['events']:
     elif ty == 'wins':
         put(sfx, s, boom(2.0, 140, 30, 1.1)); put(sfx, s, chord_hit([146.8, 185, 220, 293.7], 2.8, .4)); put(sfx, s + 1.5, drum_tong(.6))
 
+for L in cues.get('levels', []):  # 각성(아우라 진화) 순간
+    if L['lv'] < 4: put(sfx, L['t'], riser(.4, .25)); put(sfx, L['t'] + .05, chord_hit([110 * L['lv'] / 2 + 110, 220 * L['lv'] / 2 + 165], 1.2, .25)); put(sfx, L['t'], ting(.3, 1568 + 200 * L['lv']))
+
 # ---------- 배경 비트 ----------
 pres = next(e for e in cues['events'] if e['type'] == 'president')
 hn = next(e for e in cues['events'] if e['type'] == 'hypernova')
