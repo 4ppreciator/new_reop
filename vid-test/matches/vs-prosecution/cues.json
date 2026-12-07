@@ -1,0 +1,248 @@
+{
+ "total": 54.199999999999996,
+ "events": [
+  {
+   "type": "intro",
+   "start": 0,
+   "dur": 2.4,
+   "hit": 1,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "attack",
+   "start": 2.4,
+   "dur": 1.4,
+   "hit": 0.55,
+   "n": 1,
+   "style": "doc",
+   "verdict": ""
+  },
+  {
+   "type": "judge",
+   "start": 3.8,
+   "dur": 1.4,
+   "hit": 0.42,
+   "n": 1,
+   "style": "",
+   "verdict": "good"
+  },
+  {
+   "type": "attack",
+   "start": 5.199999999999999,
+   "dur": 1.4,
+   "hit": 0.55,
+   "n": 1,
+   "style": "probe",
+   "verdict": ""
+  },
+  {
+   "type": "erase",
+   "start": 6.6,
+   "dur": 1.5,
+   "hit": 0.62,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "classchange",
+   "start": 8.1,
+   "dur": 2,
+   "hit": 0.3,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "attack",
+   "start": 10.1,
+   "dur": 1.3,
+   "hit": 0.55,
+   "n": 1,
+   "style": "doc",
+   "verdict": ""
+  },
+  {
+   "type": "attack",
+   "start": 11.4,
+   "dur": 1.4,
+   "hit": 0.6,
+   "n": 2,
+   "style": "aides",
+   "verdict": ""
+  },
+  {
+   "type": "glint",
+   "start": 12.8,
+   "dur": 1.4,
+   "hit": 0.7,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "attack",
+   "start": 14.200000000000001,
+   "dur": 1.4,
+   "hit": 0.62,
+   "n": 1,
+   "style": "chain",
+   "verdict": ""
+  },
+  {
+   "type": "shield",
+   "start": 15.600000000000001,
+   "dur": 1.4,
+   "hit": 0.45,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "attack",
+   "start": 17,
+   "dur": 1.4,
+   "hit": 0.7100000000000001,
+   "n": 3,
+   "style": "doc",
+   "verdict": ""
+  },
+  {
+   "type": "attack",
+   "start": 18.4,
+   "dur": 1.3,
+   "hit": 0.62,
+   "n": 2,
+   "style": "chain",
+   "verdict": ""
+  },
+  {
+   "type": "judge",
+   "start": 19.7,
+   "dur": 1.3,
+   "hit": 0.42,
+   "n": 1,
+   "style": "",
+   "verdict": "good"
+  },
+  {
+   "type": "attack",
+   "start": 21,
+   "dur": 1.3,
+   "hit": 0.63,
+   "n": 2,
+   "style": "doc",
+   "verdict": ""
+  },
+  {
+   "type": "stamp",
+   "start": 22.3,
+   "dur": 1.5,
+   "hit": 0.5,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "attack",
+   "start": 23.8,
+   "dur": 1.25,
+   "hit": 0.55,
+   "n": 1,
+   "style": "doc",
+   "verdict": ""
+  },
+  {
+   "type": "stamp",
+   "start": 25.05,
+   "dur": 1.5,
+   "hit": 0.8,
+   "n": 4,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "attack",
+   "start": 26.55,
+   "dur": 1.25,
+   "hit": 0.55,
+   "n": 1,
+   "style": "doc",
+   "verdict": ""
+  },
+  {
+   "type": "judge",
+   "start": 27.8,
+   "dur": 1.7,
+   "hit": 0.42,
+   "n": 1,
+   "style": "",
+   "verdict": "bad"
+  },
+  {
+   "type": "president",
+   "start": 29.5,
+   "dur": 5,
+   "hit": 1.2,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "freeze",
+   "start": 34.5,
+   "dur": 1.9,
+   "hit": 0.5,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "decree",
+   "start": 36.4,
+   "dur": 2.8,
+   "hit": 1,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "hypernova",
+   "start": 39.199999999999996,
+   "dur": 6,
+   "hit": 2.5,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "hydrogen",
+   "start": 45.199999999999996,
+   "dur": 2.8,
+   "hit": 0.6,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "wins",
+   "start": 47.99999999999999,
+   "dur": 3,
+   "hit": 0,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  },
+  {
+   "type": "disclaimer",
+   "start": 50.99999999999999,
+   "dur": 3.2,
+   "hit": 0,
+   "n": 1,
+   "style": "",
+   "verdict": ""
+  }
+ ]
+}
