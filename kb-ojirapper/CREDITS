@@ -1,0 +1,17 @@
+오지라퍼 — credits for third-party material
+
+Fonts (SIL Open Font License 1.1), subset to the characters used, from Google Fonts:
+  Noto Serif KR — Google / Adobe — https://fonts.google.com/noto/specimen/Noto+Serif+KR
+  Newsreader — Production Type — https://fonts.google.com/specimen/Newsreader
+
+Music samples (CC0):
+  VS Chamber Orchestra: Community Edition (Versilian Studios) — upright piano, cellos, violins and contrabass pizzicato
+  Versilian Community Sample Library (Versilian Studios) — vibraphone, glockenspiel, shaker
+
+Voice: Microsoft Edge neural text-to-speech (ko-KR-SunHiNeural) through edge-tts (https://github.com/rany2/edge-tts).
+  Check Microsoft's terms before any commercial use of the voice.
+Speech check: faster-whisper (MIT), Whisper "small" model (MIT).
+
+Sound effects: synthesised in code. Picture: drawn in code.
+Style: "Isometric People Scene" from the Lemo-Opuscar library (CC BY-NC 4.0); engine.js and kit.js copied from it.
+Bank names appear as words in the narration only; no logos, marks or real branches are depicted.
