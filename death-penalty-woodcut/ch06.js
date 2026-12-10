@@ -97,6 +97,8 @@ export default function ({ plate, ritual, chapter, PW, PH }) {
   plate({
     at: 's06_028', push: .03,
     items: [
+      fig(cx, cy + 105, 230, 's06_028', { until: 's06_029$-0.5' }),
+      ...[95, 150, 205].map((rr, i) => ln(WC.ellipse(cx, cy, rr * 1.25, rr * .8, 72), `s06_028+${(.7 + i * .5).toFixed(1)}`, { w: 4, kind: 'v', closed: true, dur: .6, seed: 640 + i })),
       ...st.map((s, i) => { const a = -Math.PI / 2 + i * Math.PI * 2 / 5; return rel(s, cx + Math.cos(a) * r * 1.35, cy + Math.sin(a) * r + 14, 36, `s06_029+${(i * 1.1).toFixed(1)}`, { pad: 16 }); }),
       ...st.map((s, i) => { const a0 = -Math.PI / 2 + i * Math.PI * 2 / 5 + .32, a1 = a0 + Math.PI * 2 / 5 - .64, P = []; for (let k = 0; k <= 12; k++) { const a = a0 + (a1 - a0) * k / 12; P.push([cx + Math.cos(a) * r * 1.05, cy + Math.sin(a) * r * .85]); } return arrow(P, `s06_029+${(i * 1.1 + .6).toFixed(1)}`, { w: 6, head: 16, dur: .4 }); }),
       seal('가설', cx, cy, 's06_029$-0.4', 110),
