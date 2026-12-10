@@ -1,10 +1,10 @@
 """Scene-level speech check: each scene's lines are joined (0.4 s gaps) and transcribed in context, then compared word by word with the script.
-usage: python asr_scene.py [voice_dir] > asr_scene.log"""
+usage: python asr_scene.py [voice_dir] [model] > asr_scene.log"""
 import sys, json, re, difflib, numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
 VD = sys.argv[1] if len(sys.argv) > 1 else 'voice'
 L = json.load(open('lines.json'))
-m = WhisperModel('small', device='cpu', compute_type='int8')
+m = WhisperModel(sys.argv[2] if len(sys.argv) > 2 else 'small', device='cpu', compute_type='int8')
 norm = lambda s: re.sub(r'[^0-9A-Za-z가-힣 ]', ' ', s).split()
 tot = []
 for sc in sorted({l['scene'] for l in L}):
