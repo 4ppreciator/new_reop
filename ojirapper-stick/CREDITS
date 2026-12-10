@@ -1,0 +1,18 @@
+오지라퍼 (Stick-figure Explainer, long form) — credits for third-party material
+
+Fonts (SIL Open Font License 1.1), subset to the characters used, from Google Fonts:
+  Noto Sans KR — Google / Adobe — https://fonts.google.com/noto/specimen/Noto+Sans+KR
+  Jost — Owen Earl (indestructible type*) — https://fonts.google.com/specimen/Jost
+
+Music samples (CC0):
+  FreePats project (freepats.zenvoid.org) — kalimba
+  VS Chamber Orchestra: Community Edition (Versilian Studios) — cellos, violas, violins, contrabass pizzicato, harp
+  Versilian Community Sample Library (Versilian Studios) — vibraphone, glockenspiel, marimba
+
+Voice: Microsoft Edge neural text-to-speech (ko-KR-SunHiNeural) through edge-tts (https://github.com/rany2/edge-tts).
+  Check Microsoft's terms before any commercial use of the voice.
+Speech check: faster-whisper (MIT), Whisper "small" and "medium" models (MIT).
+
+Sound effects: synthesised in code. Picture: drawn in code.
+Style: "Stick-figure Explainer" from the Lemo-Opuscar library (CC BY-NC 4.0); the figure rig in rig.js is copied from its demo.
+Bank names appear as words in the narration only; no logos, marks or real branches are depicted.
