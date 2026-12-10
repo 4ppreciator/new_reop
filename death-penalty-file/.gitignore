@@ -1,0 +1,9 @@
+voice/*.wav
+voice/.cache/
+voice_samples/
+stills/
+review/
+out/
+*.wav
+*.mp4
+*.log

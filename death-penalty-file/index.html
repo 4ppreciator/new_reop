@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>서명하시겠습니까</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #efe3c8; }
+  svg, canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  #paper { mix-blend-mode: multiply; pointer-events: none; }
+  #fx { pointer-events: none; }
+  .mul { mix-blend-mode: multiply; }
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="boil" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence id="boilT" type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="1" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="4" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -22 15.2" result="gm"/>
+      <feComposite in="d" in2="gm" operator="in"/>
+    </filter>
+    <filter id="stampInk" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="11" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="21" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 5.9" result="gm"/>
+      <feComposite in="d" in2="gm" operator="in"/>
+    </filter>
+    <clipPath id="frameClip"><rect width="1920" height="1080"/></clipPath>
+  </defs>
+  <g clip-path="url(#frameClip)">
+    <g id="cam"><g id="world"></g></g>
+    <g id="cap"></g>
+    <g id="hud"></g>
+    <g id="wipe"></g>
+    <rect id="flash" width="1920" height="1080" fill="#FFFFFF" opacity="0"/>
+    <rect id="fade" width="1920" height="1080" fill="#2a211c" opacity="0"/>
+  </g>
+</svg>
+<canvas id="paper" width="1920" height="1080"></canvas>
+<canvas id="fx" width="1920" height="1080"></canvas>
+
+<script>
+// ============================================================
+// 기본 도구
+// ============================================================
+const NS = 'http://www.w3.org/2000/svg';
+const C = {
+  paper: '#efe3c8', ink: '#2a211c', teal: '#2f6e6f', must: '#d79f1f', red: '#c4422c',
+  cream: '#f8efdc', dim: '#9c8b70', ink2: '#4a3d33', tealL: '#b9d3cf', mustL: '#f1d79a',
+};
+const F = {
+  serif: "'Noto Serif KR'", sans: "'Noto Sans KR'", num: "'Black Han Sans'",
+  mono: "'JetBrains Mono', 'Noto Sans KR'",
+};
+const FPS = 30;
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, str, attrs) { const e = el('text', attrs, parent); e.textContent = str; return e; }
+function tf(e, x = 0, y = 0, s = 1, r = 0, sy) {
+  e.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)}) scale(${s.toFixed(4)} ${(sy ?? s).toFixed(4)})`);
+}
+function op(e, o) { e.setAttribute('opacity', Math.max(0, Math.min(1, o)).toFixed(3)); }
+function show(e, v) { e.style.display = v ? '' : 'none'; }
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E = {
+  out: p => 1 - Math.pow(1 - p, 3),
+  in: p => p * p * p,
+  io: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+  back: p => { const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); },
+};
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const mctx = document.createElement('canvas').getContext('2d');
+function measure(str, size, family, weight = 900) { mctx.font = `${weight} ${size}px ${family}`; return mctx.measureText(str).width; }
+function wrap(str, size, family, weight, maxW) {
+  const out = []; let cur = '';
+  for (const raw of str.split('\n')) {
+    cur = '';
+    for (const w of raw.split(' ')) {
+      const nx = cur ? cur + ' ' + w : w;
+      if (measure(nx, size, family, weight) > maxW && cur) { out.push(cur); cur = w; } else cur = nx;
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
+// 망점: f(x,y) → 0..1
+function halftone(parent, { x0 = 0, y0 = 0, w = 1920, h = 1080, step = 22, angle = 15, color, f, maxK = 0.64 }) {
+  const a = angle * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  const n = Math.ceil(Math.hypot(w, h) / step / 2) + 2;
+  let d = '';
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+    const u = i * step, v = j * step;
+    const x = x0 + w / 2 + u * ca - v * sa, y = y0 + h / 2 + u * sa + v * ca;
+    if (x < x0 - step || x > x0 + w + step || y < y0 - step || y > y0 + h + step) continue;
+    const s = clamp(f(x, y)); if (s < 0.05) continue;
+    const r = s * step * maxK;
+    d += `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0`;
+  }
+  return el('path', { d, fill: color }, parent);
+}
+const radial = (cx, cy, R, pw = 1.2) => (x, y) => Math.pow(clamp(1 - Math.hypot(x - cx, y - cy) / R), pw);
+const edge = (R = 900, pw = 1.6, k = 1.3) => (x, y) => Math.pow(clamp(Math.hypot(x - 960, y - 540) / R - 0.35), pw) * k;
+const ramp = (y0, y1, a = 0.2, b = 0.9) => (x, y) => lerp(a, b, clamp((y - y0) / (y1 - y0)));
+
+// ============================================================
+// 타임라인
+// ============================================================
+let TL = null, L = {};
+const T = (id, d = 0) => { if (!L[id]) throw new Error('unknown line ' + id); return L[id].t0 + d; };
+const TE = (id, d = 0) => L[id].t1 + d;
+const EV = [];
+const SHAKES = [];
+const FLASHES = [];
+
+// ============================================================
+// 카드 시스템: 카드 하나 = 한 화면. 다음 카드가 시작될 때까지 보인다
+// ============================================================
+const world = document.getElementById('world');
+const cam = document.getElementById('cam');
+const CARDS = [];
+let cardSeq = 0;
+// spec: { at, mode: 'paper'|'dark', chapter, lead, cam: [[at|t, x, y, s, dur]], push }
+function card(at, spec, build) {
+  const g = el('g', {}, world);
+  const c = { at, g, ups: [], spec, id: cardSeq++ };
+  c.mode = spec.mode || 'paper';
+  c.t0 = (typeof at === 'number' ? at : T(at)) - (spec.lead ?? 0.12);
+  const K = makeK(c);
+  build(g, K);
+  c.update = (t) => { for (const u of c.ups) u(t); };
+  CARDS.push(c);
+  return c;
+}
+const at2t = (a, d = 0) => (typeof a === 'number' ? a : T(a)) + d;
+
+// K: 카드 안에서 쓰는 그리기 도구들. 모든 요소는 at(대사 id) 시각에 등장한다
+function makeK(c) {
+  const g = c.g;
+  const dark = c.mode === 'dark';
+  const ink = dark ? C.cream : C.ink;
+  const K = {
+    ink, dark, g,
+    up(fn) { c.ups.push(fn); },
+    bg(opts = {}) {
+      el('rect', { width: 1920, height: 1080, fill: dark ? C.ink : C.paper }, g);
+      if (dark) {
+        halftone(g, { color: C.ink2, step: 24, angle: 25, f: radial(opts.cx ?? 1500, opts.cy ?? 420, 1100, 1.1), maxK: 0.66 });
+        halftone(g, { color: '#3d322a', step: 22, angle: 65, f: edge(820, 1.5), maxK: 0.7 });
+      } else {
+        const col = opts.dot || C.must;
+        if (opts.field !== false) halftone(g, { color: col === C.teal ? C.tealL : C.mustL, step: 24, angle: 15, f: opts.f || edge(900, 1.6, 1.1), maxK: 0.66 }).setAttribute('class', 'mul');
+        if (opts.glow) halftone(g, { color: opts.glow, step: 22, angle: 70, f: radial(opts.gx ?? 1550, opts.gy ?? 480, opts.gR ?? 620, 1.2), maxK: 0.6 }).setAttribute('class', 'mul');
+      }
+    },
+    dots(o) { const p = halftone(g, o); if (o.mul !== false) p.setAttribute('class', 'mul'); return p; },
+    // 글자마다 튀어 오르는 헤드라인
+    head(str, o) {
+      const { at, d = 0, x, y, size = 120, family = F.serif, weight = 900, fill = ink, anchor = 'start', ls = 0, stagger = 0.045, shadow = C.must, sdx = 7, sdy = 7, out } = o;
+      const hg = el('g', {}, g);
+      const arr = [...str];
+      const widths = arr.map(ch => measure(ch, size, family, weight));
+      const total = widths.reduce((a, b) => a + b, 0) + ls * (arr.length - 1);
+      let cx = anchor === 'middle' ? x - total / 2 : anchor === 'end' ? x - total : x;
+      const items = arr.map((ch, i) => {
+        const cg = el('g', {}, hg);
+        const base = { x: 0, y: 0, 'font-size': size, 'font-family': family, 'font-weight': weight, 'text-anchor': 'middle' };
+        if (shadow && ch.trim()) txt(cg, ch, { ...base, x: sdx, y: sdy, fill: shadow, class: 'mul' });
+        txt(cg, ch, { ...base, fill });
+        const it = { g: cg, x: cx + widths[i] / 2, y };
+        cx += widths[i] + ls;
+        return it;
+      });
+      const t0 = at2t(at, d), t1 = out ? at2t(out) : Infinity;
+      if (o.ev !== false) EV.push({ t: t0, type: 'pop', n: Math.min(arr.length, 12) });
+      c.ups.push(t => {
+        show(hg, t < t1);
+        items.forEach((it, i) => {
+          const s = t0 + i * stagger, p = seg(t, s, s + 0.36);
+          if (t < s) { op(it.g, 0); return; }
+          op(it.g, 1);
+          const sc = E.back(p), sq = 1 + 0.22 * Math.sin(p * Math.PI) * (1 - p), h = size * 0.35;
+          it.g.setAttribute('transform', `translate(${it.x} ${it.y + 50 * (1 - E.out(p))}) translate(0 ${-h}) scale(${(sc / sq).toFixed(3)} ${(sc * sq).toFixed(3)}) translate(0 ${h})`);
+        });
+      });
+      return { g: hg, w: total, t0 };
+    },
+    // 여러 줄 본문: 줄 단위로 솟아오른다
+    text(str, o) {
+      const { at, d = 0, x, y, size = 46, family = F.sans, weight = 700, fill = ink, lh = 1.4, anchor = 'start', hl, out, stagger = 0.08 } = o;
+      const maxW = o.maxW ?? (anchor === 'middle' ? 1700 : anchor === 'end' ? x - 100 : 1800 - x);
+      const tg = el('g', {}, g);
+      const lines = wrap(str, size, family, weight, maxW);
+      const items = lines.map((ln, i) => {
+        const lg = el('g', {}, tg);
+        const te = el('text', { x: 0, y: 0, 'font-size': size, 'font-family': family, 'font-weight': weight, 'text-anchor': anchor }, lg);
+        paint(te, ln, fill, hl);
+        return { g: lg, x, y: y + i * size * lh };
+      });
+      const t0 = at2t(at, d), t1 = out ? at2t(out) : Infinity;
+      c.ups.push(t => {
+        show(tg, t < t1);
+        items.forEach((it, i) => {
+          const s = t0 + i * stagger, p = seg(t, s, s + 0.32);
+          if (t < s) { op(it.g, 0); return; }
+          op(it.g, 1); tf(it.g, it.x, it.y + 34 * (1 - E.back(p)));
+        });
+      });
+      return { g: tg, h: lines.length * size * lh, lines };
+    },
+    // 망점으로 채운 큰 숫자
+    num(str, o) {
+      const { at, d = 0, x, y, size = 520, fill = C.must, dot = C.ink, anchor = 'start', family = F.num, weight = 400, out } = o;
+      const id = 'nclip' + (++numSeq);
+      const ng = el('g', {}, g);
+      const cp = el('clipPath', { id }, ng);
+      txt(cp, str, { x, y, 'font-size': size, 'font-family': family, 'font-weight': weight, 'text-anchor': anchor });
+      txt(ng, str, { x: x + 12, y: y + 12, 'font-size': size, 'font-family': family, 'font-weight': weight, 'text-anchor': anchor, fill: dark ? '#4a3d33' : C.tealL, class: 'mul' });
+      txt(ng, str, { x, y, 'font-size': size, 'font-family': family, 'font-weight': weight, 'text-anchor': anchor, fill });
+      const w = measure(str, size, family, weight);
+      const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
+      const hp = halftone(ng, { x0: x0 - 20, y0: y - size, w: w + 40, h: size * 1.1, step: 20, angle: 30, color: dot, f: ramp(y - size * 0.9, y, 0.15, 0.75), maxK: 0.62 });
+      hp.setAttribute('clip-path', `url(#${id})`); hp.setAttribute('class', 'mul');
+      const t0 = at2t(at, d), t1 = out ? at2t(out) : Infinity;
+      EV.push({ t: t0, type: 'thud' });
+      c.ups.push(t => {
+        show(ng, t >= t0 - 0.01 && t < t1);
+        const p = seg(t, t0, t0 + 0.42);
+        const cx = x0 + w / 2, cy = y - size * 0.4;
+        ng.setAttribute('transform', `translate(${cx} ${cy + 80 * (1 - E.out(p))}) scale(${E.back(p).toFixed(3)}) translate(${-cx} ${-cy})`);
+      });
+      return { g: ng, w };
+    },
+    stamp(word, o) {
+      const { at, d = 0, x, y, rot = -8, size = 150, color = C.red, family = F.sans, shake = 14, out, big = false } = o;
+      const sg = el('g', {}, g);
+      const inner = el('g', { filter: 'url(#stampInk)' }, sg);
+      const padX = size * 0.32, padY = size * 0.16, border = Math.max(6, size * 0.07);
+      const w = measure(word, size, family, 900) + padX * 2, h = size * 1.08 + padY * 2;
+      el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 18, fill: 'none', stroke: color, 'stroke-width': border }, inner);
+      el('rect', { x: -w / 2 + border * 1.8, y: -h / 2 + border * 1.8, width: w - border * 3.6, height: h - border * 3.6, rx: 10, fill: 'none', stroke: color, 'stroke-width': border * 0.35 }, inner);
+      txt(inner, word, { x: 0, y: size * 0.36, 'font-size': size, 'font-family': family, 'font-weight': 900, fill: color, 'text-anchor': 'middle' });
+      const t0 = at2t(at, d), t1 = out ? at2t(out) : Infinity;
+      EV.push({ t: t0, type: 'stamp', big });
+      if (shake) SHAKES.push([t0, shake, 0.3]);
+      c.ups.push(t => {
+        if (t < t0 - 0.09 || t >= t1) { op(sg, 0); return; }
+        const p = seg(t, t0 - 0.09, t0), after = Math.max(0, t - t0);
+        const bounce = 1 + 0.05 * Math.sin(after * 30) * Math.exp(-after * 9);
+        op(sg, p < 1 ? 0.3 + 0.7 * p : 0.93);
+        tf(sg, x, y, lerp(2.6, 1, E.in(p)) * bounce, rot);
+      });
+      return { g: sg, w, h };
+    },
+    // 판넬(카드). 아래에서 솟아오른다
+    box(o) {
+      const { at, d = 0, x, y, w, h, fill = dark ? C.ink2 : C.cream, stroke = ink, sw = 6, r = 14, shadow = dark ? '#1a1410' : C.tealL, out, rot = 0 } = o;
+      const bg2 = el('g', {}, g);
+      if (shadow) el('rect', { x: 12, y: 12, width: w, height: h, rx: r, fill: shadow, class: 'mul' }, bg2);
+      el('rect', { x: 0, y: 0, width: w, height: h, rx: r, fill, stroke, 'stroke-width': sw }, bg2);
+      const t0 = at2t(at, d), t1 = out ? at2t(out) : Infinity;
+      c.ups.push(t => {
+        if (t < t0 || t >= t1) { op(bg2, 0); return; }
+        op(bg2, 1);
+        const p = seg(t, t0, t0 + 0.38);
+        bg2.setAttribute('transform', `translate(${x} ${y + 60 * (1 - E.out(p))}) rotate(${rot}) translate(${w / 2} ${h / 2}) scale(${lerp(0.9, 1, E.back(p)).toFixed(3)}) translate(${-w / 2} ${-h / 2})`);
+      });
+      return bg2;
+    },
+    tag(label, o) {
+      const { at, d = 0, x, y, size = 30, fill = ink, color = dark ? C.ink : C.cream, family = F.sans, out, anchor = 'start' } = o;
+      const w = measure(label, size, family, 900) + size * 1.1, h = size * 1.6;
+      const x0 = anchor === 'middle' ? x - w / 2 : x;
+      const tg2 = el('g', {}, g);
+      el('rect', { x: 0, y: -h * 0.72, width: w, height: h, rx: h / 2, fill }, tg2);
+      txt(tg2, label, { x: size * 0.55, y: size * 0.12, 'font-size': size, 'font-family': family, 'font-weight': 900, fill: color });
+      const t0 = at2t(at, d), t1 = out ? at2t(out) : Infinity;
+      c.ups.push(t => {
+        if (t < t0 || t >= t1) { op(tg2, 0); return; }
+        op(tg2, 1); const p = seg(t, t0, t0 + 0.3);
+        tf(tg2, x0, y + 24 * (1 - E.back(p)));
+      });
+      return { g: tg2, w };
+    },
+    // 사람 픽토그램 (얼굴 없음)
+    person(o) {
+      const { at, d = 0, x, y, s = 1, fill = C.teal, out, stroke = ink, still = false } = o;
+      const pg = el('g', {}, g);
+      const inner = el('g', {}, pg);
+      el('circle', { cx: 0, cy: -118, r: 30, fill, stroke, 'stroke-width': 6 }, inner);
+      el('path', { d: 'M-46 0 L-40 -64 Q-38 -82 -18 -82 L18 -82 Q38 -82 40 -64 L46 0 Z', fill, stroke, 'stroke-width': 6, 'stroke-linejoin': 'round' }, inner);
+      const t0 = at2t(at, d), t1 = out ? at2t(out) : Infinity;
+      c.ups.push(t => {
+        if (t < t0 || t >= t1) { op(pg, 0); return; }
+        op(pg, 1); const p = seg(t, t0, t0 + 0.34);
+        const sq = 1 - 0.12 * Math.exp(-(t - t0) * 7) * Math.cos((t - t0) * 22);
+        tf(pg, x, y + 40 * (1 - E.out(p)), s * E.back(p) / (still ? 1 : sq), 0, s * E.back(p) * (still ? 1 : sq));
+      });
+      return { g: pg, inner };
+    },
+    // 그려지는 선(화살표 포함)
+    line(o) {
+      const { at, d = 0, pts, dur = 0.6, color = ink, width = 6, dash, arrow = false, out, curve = false } = o;
+      const lg = el('g', {}, g);
+      let dd = `M${pts[0][0]} ${pts[0][1]}`;
+      if (curve && pts.length === 3) dd += ` Q${pts[1][0]} ${pts[1][1]} ${pts[2][0]} ${pts[2][1]}`;
+      else for (let i = 1; i < pts.length; i++) dd += ` L${pts[i][0]} ${pts[i][1]}`;
+      const path = el('path', { d: dd, fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, lg);
+      const len = path.getTotalLength();
+      let head = null;
+      if (arrow) head = el('path', { d: 'M0 0 L-26 -14 L-26 14 Z', fill: color }, lg);
+      const t0 = at2t(at, d), t1 = out ? at2t(out) : Infinity;
+      c.ups.push(t => {
+        if (t < t0 || t >= t1) { op(lg, 0); return; }
+        op(lg, 1);
+        const p = E.io(seg(t, t0, t0 + dur));
+        if (dash) path.setAttribute('stroke-dasharray', dash);
+        else { path.setAttribute('stroke-dasharray', `${len} ${len}`); path.setAttribute('stroke-dashoffset', (len * (1 - p)).toFixed(1)); }
+        if (dash) op(path, p);
+        if (head) {
+          const L1 = Math.max(0.01, len * p), q = path.getPointAtLength(L1), q0 = path.getPointAtLength(Math.max(0, L1 - 4));
+          const ang = Math.atan2(q.y - q0.y, q.x - q0.x) * 180 / Math.PI;
+          head.setAttribute('transform', `translate(${q.x} ${q.y}) rotate(${ang})`); op(head, p > 0.05 ? 1 : 0);
+        }
+      });
+      return lg;
+    },
+    // 검은 가림막: at에 덮이고 lift에 들린다
+    redact(o) {
+      const { at, d = 0, x, y, w, h = 56, lift, fill = dark ? C.cream : C.ink } = o;
+      const r = el('rect', { x, y, width: w, height: h, rx: 4, fill }, g);
+      const t0 = at2t(at, d), t1 = lift ? at2t(lift) : Infinity;
+      if (lift) EV.push({ t: t1, type: 'tear' });
+      c.ups.push(t => {
+        if (t < t0) { op(r, 0); return; }
+        const p = lift ? seg(t, t1, t1 + 0.35) : 0;
+        op(r, 1 - p);
+        r.setAttribute('transform', `translate(0 ${-30 * E.in(p)}) rotate(${-4 * p} ${x} ${y})`);
+        r.setAttribute('width', (w * (1 - 0.0 * p)).toFixed(1));
+      });
+      return r;
+    },
+    check(o) {
+      const { at, d = 0, x, y, size = 44, color = C.red } = o;
+      const cg = el('g', {}, g);
+      el('rect', { x: 0, y: -size, width: size, height: size, rx: 6, fill: 'none', stroke: ink, 'stroke-width': 5 }, cg);
+      const tick = el('path', { d: `M${size * 0.18} ${-size * 0.5} L${size * 0.42} ${-size * 0.22} L${size * 0.92} ${-size * 1.02}`, fill: 'none', stroke: color, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cg);
+      const tl = tick.getTotalLength(); tick.setAttribute('stroke-dasharray', `${tl} ${tl}`);
+      const t0 = at2t(at, d);
+      EV.push({ t: t0, type: 'tick' });
+      tf(cg, x, y);
+      c.ups.push(t => { tick.setAttribute('stroke-dashoffset', (tl * (1 - E.out(seg(t, t0, t0 + 0.25)))).toFixed(1)); });
+      return cg;
+    },
+    flash(a, d = 0, k = 0.45) { FLASHES.push([at2t(a, d), k]); EV.push({ t: at2t(a, d), type: 'shutter' }); },
+    ev(a, type, d = 0, extra = {}) { EV.push({ t: at2t(a, d), type, ...extra }); },
+    custom(fn) { c.ups.push(fn(g)); },
+  };
+  return K;
+}
+let numSeq = 0;
+
+// 강조 단어 칠하기: hl = ['단어', ...] 또는 [['단어', 색]]
+function paint(te, str, fill, hl) {
+  if (!hl || !hl.length) { te.textContent = str; te.setAttribute('fill', fill); return; }
+  const list = hl.map(h => Array.isArray(h) ? h : [h, C.must]);
+  const re = new RegExp('(' + list.map(([w]) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g');
+  for (const part of str.split(re)) {
+    if (!part) continue;
+    const m = list.find(([w]) => w === part);
+    const sp = el('tspan', { fill: m ? m[1] : fill }, te); sp.textContent = part;
+  }
+}
+</script>
+<script src="cards.js"></script>
+<script src="cards2.js"></script>
+<script src="cards3.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>
