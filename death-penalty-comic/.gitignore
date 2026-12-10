@@ -1,0 +1,8 @@
+stills/
+review/*
+!review/REVIEW.md
+out/
+*.wav
+*.mp4
+*.log
+parts/
