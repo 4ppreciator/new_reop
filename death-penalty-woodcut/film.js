@@ -30,6 +30,8 @@ export function chapter(n, name, firstLine, o = {}) {
 }
 export function plate(spec) { PLATES.push({ ...spec, chap: curChap }); }
 // the print ritual: inked block (mirrored) → paper → baren → peel → the print. `title` holds the items of the title plate.
+// the ending: the inked block, washed clean except one line. spec: { at, title (items), line: [x0, x1, y] }
+export function ending(spec) { PLATES.push({ ...spec, k: 'ending', chap: curChap }); }
 export function ritual(spec) {
   PLATES.push({ ...spec, k: 'ritual', chap: curChap });
   PLATES.push({ at: spec.at, atOff: 2.8, items: spec.items || spec.title, cam: spec.cam, push: spec.push ?? .02, chap: curChap, cut: false });
@@ -48,18 +50,19 @@ export async function init(qs) {
   for (const l of TL.lines) LT[l.id] = l;
   CAPS = await (await fetch('captions.json')).json();
   const mods = ['./ch01.js', './ch02.js', './ch03.js', './ch04.js', './ch05.js', './ch06.js', './ch07.js', './ch08.js', './ch09.js', './ch10.js', './ch11.js', './ch12.js', './ch13.js', './ch14.js'];
-  for (const p of mods) { const mm = await import(p); mm.default({ plate, ritual, chapter, R, line, PW, PH }); }
+  for (const p of mods) { const mm = await import(p); mm.default({ plate, ritual, ending, chapter, R, line, PW, PH }); }
   // resolve
   for (const p of PLATES) {
     p.t0 = R(p.at) + (p.atOff || 0);
     p.items = (p.items || []).map(resolveItem);
-    if (p.k === 'ritual') p.title = (p.title || []).map(it => ({ ...resolveItem(it), t0: -1e9 }));
+    if (p.k === 'ritual' || p.k === 'ending') p.title = (p.title || []).map(it => ({ ...resolveItem(it), t0: -1e9 }));
   }
   PLATES.sort((a, b) => a.t0 - b.t0);
   PLATES.forEach((p, i) => { p.i = i; p.t1 = i + 1 < PLATES.length ? PLATES[i + 1].t0 : DUR; });
   // events
   EV = [];
   for (const p of PLATES) {
+    if (p.k === 'ending') { EV.push({ t: p.t0, type: 'impression' }, { t: p.t0 + 1.4, type: 'wash', dur: 3.2 }, { t: p.t0 + 5.0, type: 'last' }); continue; }
     if (p.k === 'ritual') {
       const t = p.t0; EV.push({ t, type: 'brayer', dur: 1.0 }, { t: t + 1.1, type: 'paper_lay' }, { t: t + 1.45, type: 'baren', dur: .65 }, { t: t + 2.15, type: 'peel', dur: .65 }, { t: t + 2.8, type: 'paper_land' });
     } else {
@@ -79,7 +82,7 @@ function stateOf(p) {
   if (!S) {
     const mk = it => { const b = BUILD[it.k](it); b.until = it.until; return b; };
     S = { items: p.items.map(mk) };
-    if (p.k === 'ritual') S.title = p.title.map(mk);
+    if (p.k === 'ritual' || p.k === 'ending') S.title = p.title.map(mk);
     STATE.set(p.i, S);
     for (const k of [...STATE.keys()]) if (Math.abs(k - p.i) > 2) STATE.delete(k);
   }
@@ -200,6 +203,43 @@ function renderRitual(g, p, t) {
     const [pb, pq] = buf(0); paperBack(pq, S.front, .34);
     curl(g, pb, S.front, xf, r, { offX, F: 1900 });
   }
+  const cp = captionAt(t);
+  if (cp) { g.save(); g.font = `700 38px ${ST.FONT.press}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 8; g.fillStyle = `rgba(239,232,216,${cp.a})`; const y0 = IMG.y + IMG.h + (H - IMG.y - IMG.h) / 2 + 2; cp.rows.forEach((r, i) => g.fillText(r, W / 2, y0 + (i - (cp.rows.length - 1) / 2) * 54)); g.restore(); }
+}
+
+function renderEnding(g, p, t) {
+  const S = stateOf(p), lt = t - p.t0, cam = { x: PW / 2, y: PH / 2 + 40, z: 1.25 - .2 * eio(clamp(lt / 8)) };
+  const view = (o, slot) => {
+    ST.begin(cam, { mirror: true }); drawItems(S.title, ST.m, ST.c, 1e9); ST.end();
+    const [bb, bq] = buf(slot); bq.fillStyle = '#000'; bq.fillRect(0, 0, W, H); ST.printBlock(bq, o);
+    g.save(); g.beginPath(); g.rect(IMG.x, IMG.y, IMG.w, IMG.h); g.clip(); g.drawImage(bb, 0, 0); g.restore();
+  };
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const u = clamp((lt - 1.4) / 3.2);          // the wash travels right → left (the mirrored sheet's start)
+  if (u < 1) view({ sheen: .16 }, 2);
+  if (u > 0) {
+    const [cb, cq] = buf(3); cq.clearRect(0, 0, W, H);
+    const tmp = g; // render the clean block into buf 3 through a temporary target
+    ST.begin(cam, { mirror: true }); drawItems(S.title, ST.m, ST.c, 1e9); ST.end();
+    const [wb, wq] = buf(4); wq.fillStyle = '#000'; wq.fillRect(0, 0, W, H); ST.printBlock(wq, { sheen: 0, ink: '#C9AE84', wood: '#B89A6C' });
+    const xw = W + 200 - (W + 600) * eio(u);
+    cq.drawImage(wb, 0, 0);
+    cq.globalCompositeOperation = 'destination-in';
+    const gr = cq.createLinearGradient(xw - 160, 0, xw + 160, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+    cq.fillStyle = gr; cq.fillRect(0, 0, W, H); cq.globalCompositeOperation = 'source-over';
+    g.save(); g.beginPath(); g.rect(IMG.x, IMG.y, IMG.w, IMG.h); g.clip(); g.drawImage(cb, 0, 0);
+    if (u < 1) { g.fillStyle = 'rgba(255,248,230,.10)'; g.fillRect(xw - 30, IMG.y, 60, IMG.h); }
+    g.restore();
+  }
+  table(g, [IMG.x, IMG.y, IMG.w, IMG.h]);
+  if (p.line) {   // the one line the knife never touched keeps its ink
+    const [x0, x1, y] = p.line;
+    g.save(); g.beginPath(); g.rect(IMG.x, IMG.y, IMG.w, IMG.h); g.clip();
+    g.setTransform(-1, 0, 0, 1, W, 0); g.transform(...ST.camMatrix(cam));
+    const a = clamp((lt - 1.4 - 3.2 * .55) / .6);
+    g.fillStyle = `rgba(16,12,9,${.92 * Math.max(a, u < .55 ? 0 : a)})`; g.fillRect(x0, y - 3, x1 - x0, 6);
+    g.restore();
+  }
 }
 
 // ---- render
@@ -211,6 +251,7 @@ export function render(g, t) {
   const p = PLATES[k];
   if (!p) { g.fillStyle = '#EFE8D8'; g.fillRect(0, 0, W, H); return; }
   if (p.k === 'ritual') return renderRitual(g, p, t);
+  if (p.k === 'ending') return renderEnding(g, p, t);
   if (p.render) return p.render(g, t, { printPlate: (gg, tt, o) => printPlate(gg, p, tt, o), state: () => stateOf(p), camAt: tt => camAt(p, tt), ST, R });
   const lt = t - p.t0, prev = PLATES[k - 1];
   const hard = p.cut !== false && k > 0 && prev.k !== 'ritual';
