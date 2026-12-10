@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>오지라퍼</title>
+<style>
+@font-face{font-family:'KR';src:url('fonts/NotoSansKR-500.ttf') format('truetype');font-weight:500;}
+@font-face{font-family:'KR';src:url('fonts/NotoSansKR-700.ttf') format('truetype');font-weight:700;}
+@font-face{font-family:'Jost';src:url('fonts/Jost-500.ttf') format('truetype');font-weight:500;}
+@font-face{font-family:'Jost';src:url('fonts/Jost-600.ttf') format('truetype');font-weight:600;}
+html,body{margin:0;background:#F3F0EA;overflow:hidden}canvas{position:absolute;left:0;top:0;display:block;width:100vw;height:100vh}
+</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="data.js"></script>
+<script src="rig.js"></script>
+<script src="film.js"></script>
+<script>
+Promise.all([document.fonts.load('500 40px KR', '가'), document.fonts.load('700 40px KR', '가'), document.fonts.load('500 40px Jost', '0'), document.fonts.load('600 40px Jost', '0')])
+  .then(() => { window.render(0); window.READY = true; });
+</script></body></html>
