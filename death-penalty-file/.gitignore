@@ -2,7 +2,7 @@ voice/*.wav
 voice/.cache/
 voice_samples/
 stills/
-review/
+review/*
 out/
 *.wav
 *.mp4
@@ -10,3 +10,5 @@ out/
 voice_h/
 voice_injoon/
 capcues.json
+!review/REVIEW.md
+_scene.wav
