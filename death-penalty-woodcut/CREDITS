@@ -1,0 +1,26 @@
+서명하시겠습니까 — 사형 집행을 둘러싼 열네 장의 판화 (woodcut version) — credits and licences
+
+CONTENT
+- Script and every fact: the six research reports supplied by the user (see FACTS.md). No outside research.
+
+PICTURE
+- Every image is carved and printed procedurally in code (stage.js, motifs.js, film.js, ch01-ch14.js; Canvas 2D + WebGL):
+  the block, the knife cuts, the ink, the paper, the brayer, baren and peel. No images, photos or footage.
+- Style and print engine (engine/, trans.js): Woodcut Print, from the Lemo-Opuscar library
+  (github.com/lemomo-ai/lemo-opuscar), by Lemomo (LemoLab), CC BY-NC 4.0. Used unchanged; non-commercial use only.
+- Rendering: Playwright (playwright-core, Apache-2.0) driving Chromium; encoding with FFmpeg (libx264, LGPL/GPL).
+
+VOICE
+- Narration: Microsoft Edge neural TTS voice ko-KR-HyunsuMultilingualNeural, via edge-tts (rany2/edge-tts, LGPL-3.0),
+  rate +50% (1.5x). Microsoft's terms of use apply to the generated speech; check them before commercial use.
+  Same narration files as option 1 (../death-penalty-file/voice).
+
+MUSIC AND SOUND EFFECTS
+- Original score (low strings, contrabass pizzicato, frame drum, woodblock, timpani, struck metal, tam-tam) and all
+  foley (knife, gouge, seal, brayer, paper, baren, peel, impression, wash) synthesised from scratch in mix.py
+  (NumPy, SciPy; BSD-3-Clause). No samples, loops or third-party recordings.
+
+FONTS (Google Fonts, subset by fetch_fonts.py into fonts/; SIL Open Font License 1.1)
+- Song Myung 400 — JIKJISOFT — carved titles, numerals, seals
+- Nanum Myeongjo 700, 800 — Sandoll / Naver — letterpress captions, labels
+  OFL: https://openfontlicense.org
