@@ -1,0 +1,26 @@
+사형 집행 검토 파일 (CASE 2026-0001) — credits and licences
+
+CONTENT
+- Script and every fact: the six research reports supplied by the user (see FACTS.md). No outside research.
+
+PICTURE
+- All artwork (document, stamps, halftone dots, paper, grain, pictograms, diagrams, transitions) is drawn
+  procedurally in code (index.html, cards*.js, engine.js; SVG + Canvas 2D). No images, photos or footage.
+- Style: Halftone Dossier, from the Lemo-Opuscar library (github.com/lemomo-ai/lemo-opuscar), CC BY-NC 4.0.
+- Rendering: Playwright (playwright-core, Apache-2.0) driving Chromium; encoding with FFmpeg (libx264, LGPL/GPL).
+
+VOICE
+- Narration: Microsoft Edge neural TTS voice ko-KR-HyunsuMultilingualNeural, via edge-tts (rany2/edge-tts, LGPL-3.0),
+  rate +50% (1.5x). Microsoft's terms of use apply to the generated speech; check them before commercial use.
+- Speech check: faster-whisper (MIT) with the Whisper "small" model (MIT).
+
+MUSIC AND SOUND EFFECTS
+- Original score and all sound effects synthesised from scratch in mix.py (NumPy, SciPy; BSD-3-Clause).
+  No samples, loops or third-party recordings.
+
+FONTS (Google Fonts, subset by fetch_fonts.py into fonts/; all SIL Open Font License 1.1)
+- Noto Serif KR 900 — Google / Adobe (Source Han Serif) — headlines, quotes
+- Noto Sans KR 700, 900 — Google / Adobe (Source Han Sans) — body text, captions, stamps
+- Black Han Sans 400 — Zess Type — halftone numerals
+- JetBrains Mono 800 — JetBrains — HUD case number
+  OFL: https://openfontlicense.org
