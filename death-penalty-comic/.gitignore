@@ -6,3 +6,4 @@ out/
 *.mp4
 *.log
 parts/
+!review/contact_sheet.jpg

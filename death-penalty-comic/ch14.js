@@ -40,8 +40,8 @@ export default ({ chapter, panel, at, C, finale }) => {
     strata('s14_013', 960, 900),
     pup('citizen', [960, 205], 's14_014', { s: .42, enter: 'pop', head: 'resolve', hold: 'pen', acts: [['s14_015', 'head', 'worried'], ['s14_016', 'head', 'resolve']] }),
     txt('1997 ─ 지금', 's14_013+1.0', 960, 960 - 30, { size: 30, color: '#B8B2A6' }),
-    card(['완벽하지 않은 인간들이 운영하는 국가에', '어디까지 권력을 허용할 것인가'], 's14_015', 960, 110, { size: 32, bg: PALE }),
-    pin('s14_016-0.3', 1300, 520, { color: 'cream', s: .55, label: '서명란', ly: 72, size: 30 }),
+    card(['완벽하지 않은 인간들이 운영하는 국가에', '어디까지 권력을 허용할 것인가'], 's14_015', 1500, 230, { size: 30, bg: PALE }),
+    pin('s14_016-0.3', 1480, 600, { color: 'cream', s: .55, label: '서명란', ly: 72, size: 30 }),
   ] });
   panel({ at: 's14_016+0.6', w: 'narrow', bg: 'dark', col: '#30353F', items: [
     card(['틀렸을 때,', '그 대가는', '누가 치러야 하는가'], 's14_016+0.8', 960, 440, { size: 40, bg: PALE }),
