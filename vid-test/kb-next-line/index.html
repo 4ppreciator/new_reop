@@ -1,0 +1,5 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>다음 한 줄</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script type="module">const q = new URLSearchParams(location.search).get("test"); import(q ? `./test_${q}.js` : "./main.js");</script></html>
