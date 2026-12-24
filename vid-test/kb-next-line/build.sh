@@ -6,7 +6,7 @@
 # 필요한 것: Node 20+, PATH에 ffmpeg 7 이상, Lemo-Opuscar 라이브러리와 그 도구
 #   git clone https://github.com/lemomo-ai/lemo-opuscar ~/lemo-opuscar
 #   sh ~/lemo-opuscar/plugin/skills/lemo-opuscar/scripts/setup.sh deps voice music
-# GPU가 없는 컴퓨터에서는 LEMO_ANGLE=swiftshader를 앞에 붙인다. 만드는 중간 파일은 build/ 에 쌓인다(약 1 GB).
+# GPU가 없는 컴퓨터에서는 LEMO_ANGLE=swiftshader를 앞에 붙인다. 만드는 중간 파일은 build/ 에 쌓인다(약 1.6 GB).
 LIB=${LIB:-$HOME/lemo-opuscar}
 set -e
 cd "$(dirname "$0")"; HERE=$PWD; WHAT=${1:-all}; export LIB
