@@ -20,6 +20,11 @@ def lines():
     for k, t in TL['VO'].items(): out.append((k, t, t + TL['VOLEN'][k]))
     return out
 WORDS = json.load(open(os.path.join(HERE, 'voice/out/words.json'), encoding='utf-8'))
+def heard():
+    """Speech recognition is loose about where a line begins and ends (up to 0.6 s early): the first and last word times come from the sound itself, so that the first beat of a chapter is not turned down before anybody speaks"""
+    for k, w in WORDS.items():
+        x, fs = sf.read(os.path.join(HERE, 'voice/out', k + '.wav'), dtype='float64', always_2d=True); h = int(.01 * fs); e = 10 * np.log10((x.mean(1)[:len(x) // h * h].reshape(-1, h) ** 2).mean(1) + 1e-10); on = np.nonzero(e > np.percentile(e, 95) - 32)[0]; w[0][1] = on[0] * .01; w[-1][2] = (on[-1] + 1) * .01
+heard()
 def spoken(pre=.10, post=.16, join=.42):
     """The moments in which words are being said, small gaps closed"""
     iv = []
