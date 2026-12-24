@@ -23,10 +23,12 @@ const file = p => path.join(SEG, `${String(p.a).padStart(4, '0')}_${String(p.b).
 if (has('--join')) {
   const H = have(); let at = 0;   // whatever sizes they were rendered in, they must cover every frame once
   for (const p of H) { if (p.a !== at) { console.error(p.a > at ? `missing frames ${at}–${p.a}` : `${p.f} overlaps the piece before it: delete one of them`); process.exit(1); } at = p.b; } if (at !== TOTAL) { console.error(`missing frames ${at}–${TOTAL}`); process.exit(1); }
-  const out = path.join(HERE, 'build', 'video.mp4'); fs.writeFileSync(path.join(SEG, 'segs.txt'), H.map(p => `file '${p.f}'`).join('\n'));
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'segs.txt', '-c', 'copy', out], { cwd: SEG, stdio: ['ignore', 'inherit', 'inherit'] });
-  const n = parseInt(execFileSync('ffprobe', ['-v', 'error', '-count_packets', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', out]).toString(), 10);
-  if (n !== TOTAL) { console.error(`joined ${n} frames, the timeline has ${TOTAL}`); process.exit(1); } console.log('joined', out, n, 'frames'); process.exit(0);
+  const out = path.join(HERE, 'build', 'video.mp4'), tmp = path.join(HERE, 'build', 'video.part.mp4'); fs.writeFileSync(path.join(SEG, 'segs.txt'), H.map(p => `file '${p.f}'`).join('\n'));
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'segs.txt', '-c', 'copy', tmp], { cwd: SEG, stdio: ['ignore', 'inherit', 'inherit'] });
+  const n = parseInt(execFileSync('ffprobe', ['-v', 'error', '-count_packets', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', tmp]).toString(), 10);
+  if (n !== TOTAL) { console.error(`joined ${n} frames, the timeline has ${TOTAL}`); process.exit(1); }
+  let same = false; try { execFileSync('cmp', ['-s', tmp, out]); same = true; } catch {} if (same) fs.rmSync(tmp); else fs.renameSync(tmp, out);   // an unchanged picture keeps its date, so deliver.sh does not encode it again
+  console.log('joined', out, n, 'frames', same ? '(unchanged)' : ''); process.exit(0);
 }
 
 const only = opt('--only', '').split(',').filter(Boolean), f0 = F(+opt('--from', 0)), f1 = F(+opt('--to', DUR));

@@ -433,11 +433,10 @@ def S10():
 
 
 if __name__ == '__main__':
-    import time; from concurrent.futures import ProcessPoolExecutor
+    import time, multiprocessing as mp
     names = [n for n in sys.argv[1:] if n in OUT] or list(OUT)
     def one(n): t = time.time(); x, s = OUT[n](); write('mus_' + n, x); json.dump(dict(used=sorted(s.used), notes=sorted([(round(float(a), 4), b, c if c is None else round(float(c), 2), d if d is None else round(float(d), 3), round(float(e), 2)) for a, b, c, d, e in s.log], key=lambda q: q[0])), open(os.path.join(BUILD, f'mus_{n}.json'), 'w')); a, b = int(SEC[n]['t0'] * SR), int(SEC[n]['t1'] * SR); return f'{n:4s} {time.time() - t:5.1f} s   rms in section {rms_db(x[a:b]):6.1f} dB   peak {np.abs(x).max():.2f}   notes {len(s.log)}'
     if len(names) == 1: print(one(names[0]))
-    else:
-        import multiprocessing as mp
-        with ProcessPoolExecutor(min(3, len(names)), mp_context=mp.get_context('fork')) as ex:
-            for line in ex.map(one, names): print(line, flush=True)
+    else:   # a new process for every chapter: the sampler's dice and caches start fresh, so a chapter sounds the same whether it is made alone or with the others
+        with mp.get_context('fork').Pool(min(3, len(names)), maxtasksperchild=1) as pool:
+            for line in pool.imap(one, names, chunksize=1): print(line, flush=True)

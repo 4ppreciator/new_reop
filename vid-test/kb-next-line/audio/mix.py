@@ -11,6 +11,7 @@ LINE = {'L09': -.5, 'L13': -1.0, 'L14': -1.5, 'L16': 1.0}
 PARTS = {'S0': [(0, 12.2, -20.0)], 'S1': [(11.9, 17.0, -23), (17.0, 19.45, -12.6), (19.45, 21.95, -23), (21.95, 24.6, -16)], 'S2': [(24.4, 27.4, -21), (27.4, 29.4, -17.0), (29.4, 34.6, -16.2)], 'S3': [(33.4, 37.0, -17.5), (37.0, 41.6, -14.2)],
          'S4': [(41.4, 48.6, -17.5), (48.6, 53.4, -24), (53.4, 57.4, -20)], 'S5': [(55.4, 61.4, -20.5), (61.4, 65.6, -14.0)], 'S6': [(65.4, 70.2, -18.5), (70.2, 74.4, -15.8)], 'S7': [(73.8, 79.1, -15.2), (79.1, 81.8, -14.0), (81.8, 84.6, -12.2)],
          'S9': [(92.4, 95.7, -24), (95.7, 100.7, -14.5), (100.7, 102.4, -12.8), (102.4, 108.8, -18.5)], 'S10': [(107.4, 112.3, -11.8), (112.3, 116.4, -24.5), (117.4, 122.5, -17.0)]}
+CEIL = -2.1                                                                 # dBFS; keeps the peaks between samples under -1.2 dBTP, so the library's mux only turns the film up or down as a whole and never rides it
 GAP, WORLD_GAP = 12.0, 12.0                                                # under a line the music, and the rest of the world, stay this far below it
 MOST = {'L16': 10.5}                                                        # …except on the last hill, where the theme is what is being said
 
@@ -82,8 +83,8 @@ def main():
     x = V + mus + world + am
     # the master: the lowest octave held, the loud parts tied together, a ceiling
     x = shelf(peak(hp(x, 28, 2), 205, -1.6, .8), 5200, 1.2); x = comp(x, -9, 1.6, .025, .25); g = -14 - lufs(x)
-    for _ in range(3): y = limit(x * db(g), db(-1.6)); g += -14 - lufs(y)
-    y = limit(x * db(g), db(-1.6)); y[int(90.76 * SR):int(92.49 * SR)] = 0; y[-int(.02 * SR):] *= np.linspace(1, 0, int(.02 * SR))[:, None]
+    for _ in range(3): y = limit(x * db(g), db(CEIL)); g += -14 - lufs(y)
+    y = limit(x * db(g), db(CEIL)); y[int(90.76 * SR):int(92.49 * SR)] = 0; y[-int(.02 * SR):] *= np.linspace(1, 0, int(.02 * SR))[:, None]
     sf.write(os.path.join(HERE, 'build/mix.wav'), y.astype(np.float32), SR, subtype='PCM_24')
     for n, s in (('v', V), ('m', mus), ('w', world), ('a', am)): write('bus_' + n, s)
     # ── report ──
