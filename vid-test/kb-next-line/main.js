@@ -3,6 +3,7 @@ import { clamp, seg, ss, eo, eio, ei, back } from '/core/lib.js';
 import { loadFonts } from './dot.js';
 import { SEC, ORDER, DUR, K, at, secOf, SUBS } from './timeline.js';
 import { drawStrip, SY } from './strip.js';
+import { EV } from './cues.js';
 const cv = document.getElementById('c'), g = cv.getContext('2d'), Q = new URLSearchParams(location.search);
 const FILES = { S0: 's0_cover', S1: 's1_woodcut', S2: 's2_crayon', S3: 's3_cel', S4: 's4_blueprint', S5: 's5_bauhaus', S6: 's6_pixel', S7: 's7_montage', S8: 's8_drawer', S9: 's9_firefly', S10: 's10_next' };
 const CH = {}, buf = {};
@@ -27,6 +28,6 @@ window.render = async t => {
   if (st !== false) drawStrip(g, t, { y: t < 1.4 ? (1 - eo(seg(t, .78, 1.12))) * 190 : 0, ...st });
 };
 window.TEXTS = t => { const m = CH[secOf(t)]; return m && m.texts ? m.texts(t) : []; };
-window.EV = [];
+window.EV = EV;
 if (Q.get('textonly')) window.render = () => {};
 window.READY = true;

@@ -15,7 +15,7 @@ export const JAM = ROWS.length;                       // the row the head gets s
 const LAST = ['2024.02.13', '2024.02.1', '2024.02.13 전기 요', '2024.02', '2024.02.13 전기', '2024.0'];
 // beat → rows written so far; the camera follows a smooth curve through the same points (1, 2, 6, 14, 30)
 const smooth = b => 2.58 * (Math.pow(2, b / 2.2) - 1);
-const START = []; { const add = (b0, n, per) => { for (let i = 0; i < n; i++) START.push([b0 + i * per, per]); }; add(0, 2, 1); add(2, 4, .5); add(4, 8, .25); add(6, 15, .125); }   // 29 rows
+export const START = []; { const add = (b0, n, per) => { for (let i = 0; i < n; i++) START.push([b0 + i * per, per]); }; add(0, 2, 1); add(2, 4, .5); add(4, 8, .25); add(6, 15, .125); }   // 29 rows
 let PB = null;
 export const book7 = () => {
   if (PB) return PB; PB = makePassbook(W, H); const rows = [];
