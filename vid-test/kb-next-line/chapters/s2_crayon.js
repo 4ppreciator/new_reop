@@ -13,7 +13,7 @@ const spiral = (x, y, r, a0, n = 2.1, k = 1) => { const o = []; for (let i = 0; 
 
 // ---- the boy: seven, bowl cut, striped shirt, white rubber shoes ----
 function boy(G, o) {
-  const s = o.s ?? 1.5, T = p => xf(p, { x: o.x, y: o.y, s, r: o.r ?? 0, sx: o.flip ? -1 : 1 }), d = o.d ?? 1, dl = seg(d, 0, .6), df = seg(d, .35, 1), sd = o.seed ?? 100;
+  const s = o.s ?? 1.5, T = p => xf(p, { x: o.x, y: o.y, s, r: o.r ?? 0, sx: o.flip ? -1 : 1 }), d = o.d ?? 1, dl = seg(d, 0, .6), df = seg(d, .35, 1), sd = o.seed ?? 100; if (d <= 0) return; G.knock = dl > .5;
   const lo = (n, e = {}) => ({ col: C.ink, w: 8, p: .95, seed: sd + n, draw: dl, ...e }), fo = (col, n, e = {}) => ({ col, p: .82, gap: 8.5, w: 12, seed: sd + 50 + n, draw: df, over: 5, ...e });
   const feet = o.feet ?? [[-20, -8], [20, -8]], hands = o.hands ?? [[-62, -96], [62, -96]], hip = o.hip ?? [0, -92], L = o.look ?? [0, 0];
   feet.forEach((f, i) => { const k = i ? 1 : -1, h = [hip[0] + k * 17, hip[1] + 8], kn = o.knees ? o.knees[i] : [(h[0] + f[0]) / 2 + k * 2, (h[1] + f[1]) / 2]; part(G, T(tube(curve([h, kn, f]), 23, 20)), fo(C.peach, i), lo(i)); part(G, T(xf(ellipse(0, 0, 21, 11, 20), { x: f[0] + (o.toe ?? k * 5), y: f[1] + 2, r: (o.fr ?? [0, 0])[i] })), fo(C.white, 4 + i), lo(4 + i)); });
@@ -47,7 +47,7 @@ function boy(G, o) {
 }
 // ---- the red-pink plastic piggy bank ----
 function pig(G, o) {
-  const d = o.d ?? 1, dl = seg(d, 0, .6), df = seg(d, .4, 1), S = o.s, T = p => xf(xf(p, { sx: o.kx ?? 1, sy: o.ky ?? 1 }), { x: o.x, y: o.y - (o.r ? 100 * (S - 1) : 0), s: S, r: o.r ?? 0, oy: o.r ? -100 : 0 }), sd = 400, big = Math.sqrt(S);
+  const d = o.d ?? 1, dl = seg(d, 0, .6), df = seg(d, .4, 1), S = o.s, T = p => xf(xf(p, { sx: o.kx ?? 1, sy: o.ky ?? 1 }), { x: o.x, y: o.y - (o.r ? 100 * (S - 1) : 0), s: S, r: o.r ?? 0, oy: o.r ? -100 : 0 }), sd = 400, big = Math.sqrt(S); if (d <= 0) return; G.knock = dl > .5;
   const lo = (n, e = {}) => ({ col: C.ink, w: 8.5, p: .95, seed: sd + n, draw: dl, ...e }), fo = (n, e = {}) => ({ col: C.pink, p: .86, gap: 10, w: 14, seed: sd + 50 + n, draw: df, over: 6, ...e });
   const walk = o.walk ?? 0;
   [[-52, 1], [74, -1], [-22, -1], [42, 1]].forEach(([x, k], i) => { const y = Math.max(0, Math.sin(walk + (k > 0 ? 0 : Math.PI))) * -12; part(G, T([[x - 15, -46], [x + 15, -46], [x + 14, y], [x - 14, y]]), fo(i, { col: i < 2 ? C.rose : C.pink }), lo(i)); });

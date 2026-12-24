@@ -18,10 +18,11 @@ const PIECES = RUNS.flatMap(([id, a, b]) => { const n = Math.ceil((b - a) / CH),
 const file = p => path.join(SEG, `${String(p.a).padStart(4, '0')}_${String(p.b).padStart(4, '0')}.mp4`);
 
 if (has('--join')) {
-  const miss = PIECES.filter(p => !fs.existsSync(file(p))); if (miss.length) { console.error('missing pieces:', miss.map(p => `${p.id} ${p.a}–${p.b}`).join(', ')); process.exit(1); }
-  const list = path.join(SEG, 'segs.txt'), out = path.join(HERE, 'build', 'video.mp4'); fs.writeFileSync(list, PIECES.map(p => `file '${path.basename(file(p))}'`).join('\n'));
+  const have = fs.readdirSync(SEG).map(f => /^(\d+)_(\d+)\.mp4$/.exec(f)).filter(Boolean).map(m => ({ a: +m[1], b: +m[2], f: m[0] })).sort((p, q) => p.a - q.a); let at = 0;   // whatever sizes they were rendered in, they must cover every frame once
+  for (const p of have) { if (p.a !== at) { console.error(p.a > at ? `missing frames ${at}–${p.a}` : `${p.f} overlaps the piece before it: delete one of them`); process.exit(1); } at = p.b; } if (at !== TOTAL) { console.error(`missing frames ${at}–${TOTAL}`); process.exit(1); }
+  const out = path.join(HERE, 'build', 'video.mp4'); fs.writeFileSync(path.join(SEG, 'segs.txt'), have.map(p => `file '${p.f}'`).join('\n'));
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'segs.txt', '-c', 'copy', out], { cwd: SEG, stdio: ['ignore', 'inherit', 'inherit'] });
-  const n = +execFileSync('ffprobe', ['-v', 'error', '-count_packets', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', out]).toString().trim();
+  const n = parseInt(execFileSync('ffprobe', ['-v', 'error', '-count_packets', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', out]).toString(), 10);
   if (n !== TOTAL) { console.error(`joined ${n} frames, the timeline has ${TOTAL}`); process.exit(1); } console.log('joined', out, n, 'frames'); process.exit(0);
 }
 
@@ -47,4 +48,4 @@ async function work(w) {
   if (B) await B.browser.close();
 }
 await Promise.all([...Array(Math.min(WK, todo.length))].map((_, w) => work(w)));
-closeServer(); if (failed) { console.error('stopped:', failed); process.exit(1); } console.log('rendered', done, 'frames in', ((Date.now() - t0) / 1000).toFixed(0), 's');
+closeServer(); if (failed) { console.error('stopped:', failed); process.exit(1); } console.log('rendered', done, 'frames in', ((Date.now() - t0) / 1000).toFixed(0), 's'); process.exit(0);

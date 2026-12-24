@@ -68,6 +68,7 @@ export function draw(g, t) {
     const d = t - K.jam, v = view7(t), k = 1 - .13 * ss(d / 2), fl = d < .5 ? (hash(Math.floor(t * 24) * 3.3) < .4 ? .45 : 1) : 1, lamp = fl * (1 - .80 * eio(seg(d, .25, 1.35))), cool = eio(seg(d, .3, 1.4));
     const mv = (p, i) => v.at[i] + (p - v.at[i]) * k; g.drawImage(shot(t, { eye: [mv(v.eye[0], 0) , mv(v.eye[1], 1) + d * 2.2, mv(v.eye[2], 2)], at: [v.at[0], v.at[1] + d * 2.2, 0], keyI: 1.34 * lamp, key: [1, lerp(.86, .95, cool), lerp(.66, 1.0, cool)], amb: [.050 + .03 * cool, .080 + .035 * cool, .165 + .03 * cool] }), 0, 0); return;
   }
+  if (t >= K.dark + .02) { g.fillStyle = '#000'; g.fillRect(0, 0, 1920, 1080); return; }   // shut: no light, nothing to render
   // days: the sun crosses the window three times, the last one goes down
   const T = t - CUT, dayL = .70, n = Math.min(2, Math.floor(T / dayL)), u = n < 2 ? (T - n * dayL) / dayL : seg(t, CUT + 2 * dayL, K.dark), last = n === 2, sunset = last ? ss(seg(t, 88.2, 89.5)) : 0;
   const az = last ? lerp(-.75, -.10, eo(u)) : lerp(-.95, .95, u), el0 = .32 + .62 * Math.sin(Math.PI * clamp(u, 0, 1)), el = last ? lerp(lerp(.32, .86, eo(seg(t, CUT + 2 * dayL, 88.2))), .182, ss(seg(t, 88.1, 89.3))) : el0, night = last ? 1 - ss(seg(u, 0, .10)) : Math.pow(Math.abs(2 * u - 1), 8);

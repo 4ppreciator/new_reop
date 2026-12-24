@@ -1,6 +1,6 @@
 """다음 한 줄 · every sound that is not music: the printer pin by pin, what the hands do, the air of each room.
    LIB=<library> <library>/.venv/bin/python audio/foley.py [print|fx|amb …]   → build/stems/{print,fx,amb}.wav
-Everything is synthesised here except a few struck woods, skins and metals from the CC0 packs. LV below is the balance: how loud each action is, in dB."""
+Everything here is synthesised, no recordings. LV below is the balance: how loud each action is, in dB."""
 import sys
 from kit import *
 
@@ -281,7 +281,7 @@ def actions():
         k = e['type']
         if k not in FX: miss.add(k); continue
         x = np.nan_to_num(np.asarray(FX[k](e), np.float64)); x = fade(x, .0004, .012); h = hot(x); sec = next((s for s in ROOM if SEC[s]['t0'] <= e['t'] + .02 < SEC[s]['t1']), 'S10'); v = 1.2 * rng('lv', i).normal() if k in ('gouge', 'snowstep', 'scribble', 'pen', 'brick', 'patter', 'step8') else 0
-        bus[sec].put(x, e['t'], LV[k] - h + v, e.get('pan', PAN[k]) if x.ndim == 1 else 0, .35 if x.ndim == 1 and k in ('slam', 'plunge', 'door', 'press', 'stamp', 'clash', 'jam', 'shut', 'title', 'dive', 'crack') else 0)
+        bus[sec].put(x, e['t'], LV[k] - h + v + e.get('v', 0), e.get('pan', PAN[k]) if x.ndim == 1 else 0, .35 if x.ndim == 1 and k in ('slam', 'plunge', 'door', 'press', 'stamp', 'clash', 'jam', 'shut', 'title', 'dive', 'crack') else 0)
     if miss: sys.exit(f'no sound for {miss}')
     out = np.zeros((N, 2))
     for k, b in bus.items():

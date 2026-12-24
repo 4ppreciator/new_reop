@@ -88,7 +88,7 @@ def S1():
     # up the harp and out of the door: G major is next
     for k, p in enumerate((55, 57, 59, 60, 62, 64, 66, 67, 69, 71, 74, 76, 79)): new.n('sparkle', 'harp', 24.08 + k * .031, p, .9, .28 + .022 * k, -.3 + .05 * k, -2)
     a = new.bus['str'].b + new.bus['solo'].b * 1.0 + new.bus['sparkle'].b; w = wet(a, rt=2.5, size=.8, pre=.02, bright=.6); lo = new.bus['low'].b
-    n_ = a + w * .75 + lo + wet(lo, rt=1.8, size=.7, bright=.3) * .35; old.used |= new.used; return o * curve([(0, 1), (b6 - .01, 1), (b6 + .05, 0), (DUR, 0)])[:, None] + n_, old
+    n_ = a + w * .75 + lo + wet(lo, rt=1.8, size=.7, bright=.3) * .35; old.used |= new.used; old.log += new.log; return o * curve([(0, 1), (b6 - .01, 1), (b6 + .05, 0), (DUR, 0)])[:, None] + n_, old
 
 
 # ───────────────────────── S2 · 1970 ─────────────────────────  G, six eight, a boy's band: ukulele, clarinet, bassoon, toys
@@ -126,7 +126,7 @@ def S2():
     for k in range(6):   # heave … heave
         a = 30.75 + k * .2083; s.n('big', 'violins_trem', a, 69 + k, .24, .34 + .07 * k, -.2, -4, attack=.02, release=.06); s.n('wind', 'clarinet', a, 57 + k, .22, .34 + .06 * k, 0, -3, attack=.02, release=.04)
         s.n('big', 'tuba_stac', 30.75 + k * .2083, 38 + (k % 2), .2, .4 + .05 * k, .2, -1)
-    s.n('low', 'snare', 30.72, 'roll', 1.27, .42, .1, -9, attack=.8) if False else [s.n('low', 'snare2', 30.72 + i * .0333, 'on', .06, .10 + .30 * (i / 38) ** 1.5, .1, -11, tight=True) for i in range(38)]
+    for i in range(38): s.n('low', 'snare2', 30.72 + i * .0333, 'on', .06, .10 + .30 * (i / 38) ** 1.5, .1, -11, tight=True)
     # out it flies, and he has it
     for k, p in enumerate((67, 71, 74, 79, 83, 86, 91, 95)): s.n('toy', 'glockenspiel', 32.16 + k * .066, p, .6, .30 + .03 * k, -.4 + k * .1, -5); s.n('wind', 'flute_stac', 32.16 + k * .066, p - (12 if p > 84 else 0), .12, .5, -.2 + k * .05, -3)
     t = K['book']
@@ -178,7 +178,7 @@ def S3():
     riff(B(8), y); [s.x('syn', brass80(p, d, .72, cut=3800, att=.012), B(b), .5, -.1) for b, p, d in ((11, 80, .20), (11.5, 76, .2))]
     # the saxophone answers over the train
     for b, p, d, v in ((12, 80, .46, .72), (13, 76, .22, .6), (13.5, 78, .46, .74), (14.5, 76, .10, .58), (14.75, 73, .10, .56), (15, 71, .5, .7)): s.n('lead', 'alto_sax', B(b), p, d * .98, v, .12, 3.5, attack=.012, release=.12)
-    for i in range(8): s.x('lead', fmep([88, 85, 81, 85, 88, 90, 93, 97][i], .3, .42), B(8 + i * .25 + 8 * 0) + 1.0, -11, .5 - i * .12)
+    for i in range(8): s.x('lead', fmep([88, 85, 81, 85, 88, 90, 93, 97][i], .3, .42), B(8 + i * .25) + 1.0, -11, .5 - i * .12)
     dr, ba, ep, sy, le = (s.bus[k].b for k in ('dr', 'bass', 'ep', 'syn', 'lead'))
     ep = _chorus(ep, .5); sy = _chorus(sy, .35); ba = comp(ba, -20, 4, .004, .08) * 1.35; le = le + _echo(le, .375, .30, .28)
     x = dr * 1.0 + ba * .82 + ep * 1.0 + sy + le; x += wet(sy + le + ep * .7, rt=1.7, size=.6, pre=.02, bright=.75) * .5
@@ -246,11 +246,9 @@ def S5():
     ost(3, 11.5, a, 'marimba', -.35, .50, 1); ost(7, 11.5, b_, 'vibraphone_hard', .35, .42, -2)                     # 국민 left, 주택 right
     for b, p in ((3, 48), (5, 43), (7, 45), (9, 41), (10, 43), (11, 43)): s.n('low', 'cellos_pizz', B(b), p - 12 if p > 43 else p, .8, .55, 0, 0)
     pent = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88, 91, 93]
-    for job, (t0, t1, n, inst, pan, ps, g) in enumerate(((56.9, 58.1, 38, 'kalimba', -.3, pent, -1), (59.04, 60.18, 34, 'xylophone', .3, [67, 69, 71, 74, 76, 79, 81, 83, 86, 88, 91, 93, 95], -8))):   # every year of a bank's life is a dot, every dot a note
-        for i in range(n):
-            t = t0 + (t1 - t0) * i / n; p = ps[min(len(ps) - 1, int(i / n * len(ps)))]; p = p if inst != 'kalimba' or p < 78 else p - 12 * ((i % 2))
-            s.n('dots', 'kalimba' if inst == 'kalimba' and p < 80 else inst if inst != 'kalimba' else 'music', t, p, .25, .36 + .25 * i / n, pan, g) if not (inst == 'kalimba' and p >= 80) else s.x('dots', P.pluck('kalimba', p, .25, .30 + .2 * i / n), t, -7, pan)
-        s.n('hit', 'harp', t1 + .06, ps[-1], .9, .55, pan, -1)
+    for (t0, t1), n, inst, pan, ps, g in ((K['run38'], 38, 'marimba', -.3, pent, -2), (K['run34'], 34, 'vibraphone_hard', .3, [67, 69, 71, 74, 76, 79, 81, 83, 86, 88], -8)):   # every year of a bank's life is a dot, every dot a note
+        for i in range(n): s.n('dots', inst, t0 + (t1 - t0) * i / n, ps[int(i / n * len(ps))], .16, .34 + .30 * i / n, pan, g, tight=True)
+        s.n('hit', 'harp', t1 + .02, ps[-1], .9, .55, pan, -1); s.n('hit', 'glockenspiel', t1 + .02, ps[-1], .6, .35, pan, -9)
     # wind back, then the two of them become one: 2 over the dominant, 1 over the tonic
     for k, p in enumerate((86, 84, 81, 79, 76, 74, 72, 69, 67)): s.n('dots', 'harp', 61.0 + k * .026, p, .3, .4, 0, -4)
     for k, p in enumerate((55, 59, 62, 65, 67, 71, 74, 77, 79, 83, 86)): s.n('dots', 'harp', 61.25 + k * .0225, p, .4, .45 + .03 * k, -.2 + .04 * k, -1)
@@ -259,7 +257,9 @@ def S5():
     s.n('hit', 'timpani', t, 'G2', 1.4, .9, 0, 2, tight=True)
     for p in (43, 55, 62, 65, 69, 74): s.n('hit', 'marimba', t, p, 1.0, .85, (p - 60) / 30, 1, tight=True); s.n('hit', 'violins_pizz' if p > 55 else 'cellos_pizz', t, p, .6, .85, -(p - 60) / 30, 0, tight=True)
     for p, v in ((50, .72), (62, .7), (74, .62)): s.n('hit', 'horn' if p < 74 else 'trumpet', t, p, .92, v, -.2, -1, attack=.01, release=.10)
-    for k in range(8): s.n('hit', 'marimba', t + .10 + k * .1, 74 - (k % 2) * 7, .15, .40 - .02 * k, .2, -2)   # the 2 teeters
+    for k, p in enumerate((74, 67, 73, 65)): s.n('hit', 'marimba', t + .12 + k * .1, p, .12, .34 + .05 * k, -.35, -2)   # the 2 teeters,
+    s.n('hit', 'marimba', K['thud'], 43, .4, .8, -.5, 1, tight=True); s.n('hit', 'gran_cassa', K['thud'], 'hit', None, .42, -.4, -3, tight=True)   # and lies down
+    for k, p in enumerate((62, 64, 65, 67, 69, 71, 74)): s.n('hit', 'violins_pizz' if k % 2 else 'marimba', 62.08 + k * .05, p, .1, .34 + .055 * k, .05 + .05 * k, -1)   # the branches add up to the downbeat
     t = K['one']
     for p in (36, 48, 55, 60, 64, 67, 72): s.n('hit', 'marimba', t, p, 1.2, .82, (p - 56) / 34, 1, tight=True)
     for p, v in ((48, .7), (60, .68), (72, .62)): s.n('hit', 'horn' if p < 72 else 'trumpet', t, p, .85, v, -.2, -1, attack=.01, release=.2)
@@ -345,7 +345,7 @@ def S7():
     for b in (18, 22): s.x('pc', snare80(.8, b), B(b), -3)
     s.x('neon', pad([66, 73, 80], q * 8 - .1, .6, 2100, .05, .2, 78), B(16), -7)
     # the page: one note a row, twice, four, eight times as fast; the pitch climbs with the paper
-    rows = [t for p in TL['prints'] if p['kind'] == 'page' and p['id'] != 'jamrow' for t in [p['s'][0][0]]]; up = 0
+    rows = [t for p in TL['prints'] if p['kind'] == 'page' and p['id'] != 'jamrow' for t in [p['s'][0][0]]]
     for i, t in enumerate(rows):
         t = K['page'] + round((t - K['page']) / (q / 8)) * q / 8; p = 55 + i * .95; v = .5 + .4 * i / len(rows)
         for iv, inst, pan in ((0, 'cellos_spic', .3), (7, 'violas_pizz', .1), (12, 'violins_spic', -.3), (19, 'violins_spic', -.45)): s.n('str', inst, t, round(p) + iv, .16, v, pan, 0 if iv < 12 else -1, tight=True)

@@ -21,7 +21,7 @@ e(34.02, 'glint'); e(35.95, 'sweep', { d: .55 }); for (let i = 0; i < 10; i++) e
 for (let i = 0; i < 15; i++) e(41.56 + i * .158 + (i * 5 % 3) * .02, 'pen', { k: i, d: .10 + (i * 3 % 4) * .045, pan: ((i * 5) % 11 - 5) / 7 });
 K.rooms.forEach((t, i) => e(t, 'room', { k: i })); e(K.walls, 'walls', { d: 1.5 }); e(S('S4', 8), 'roll', { d: K.zero - S('S4', 8) }); e(K.zero, 'zero'); e(K.lamp, 'lamp'); e(50.2, 'pennote', { d: .75 }); e(53.18, 'stamplift', { d: .3 }); e(K.stamp, 'stamp');
 // S5 · bauhaus
-e(55.5, 'disc'); e(56.0, 'rolldisc', { d: .5 }); e(56.5, 'lock'); e(58.16, 'label', { k: 0 }); e(60.24, 'label', { k: 1 }); e(61.02, 'windback', { d: .24 }); e(61.26, 'rush', { d: .24 }); e(K.clash, 'clash'); e(62.25, 'topple'); e(61.95, 'slide', { d: .55 }); e(K.one, 'count', { d: .55 }); e(61.92, 'banner'); e(64.75, 'coinspin', { d: .71 }); e(65.2, 'mosaic', { d: .3 });
+e(55.5, 'disc'); e(56.0, 'rolldisc', { d: .5 }); e(56.5, 'lock'); e(56.62, 'label', { k: 0, pan: -.2 }); e(56.74, 'label', { k: 1, pan: .25 }); e(61.02, 'windback', { d: .24 }); e(61.26, 'rush', { d: .24 }); e(K.clash, 'clash'); e(61.68, 'slide', { d: .42 }); e(61.92, 'banner', { pan: .35 }); e(K.thud, 'topple', { pan: -.6 }); e(K.thud + .03, 'slide', { d: .39, pan: -.7 }); e(62.1, 'count', { d: .4 }); e(K.spin, 'coinspin', { d: .62 }); e(K.clear, 'banner', { pan: .35, v: -4 }); e(65.2, 'mosaic', { d: .3 });
 // S6 · pixel
 e(65.917, 'coinup'); [67.167, 67.583, 68.0].forEach((t, i) => { e(t, 'hop', { k: i }); e(t + .3, 'land8', { k: i }); }); for (let i = 0; i < 7; i++) e(65.56 + i * .2, 'step8', { k: i }); e(K.jump, 'jump'); e(K.inside, 'warp'); e(69.19, 'land8', { k: 3 }); e(K.learned, 'learned'); for (let i = 0; i < 16; i++) e(K.learned + i * .046, 'blip', { k: i });
 e(S('S6', 12) - .12, 'window8'); for (let i = 0; i < 6; i++) e(S('S6', 13) + i * SEC.S6.spb * .5, 'tick8', { k: i }); [73.233, 73.383, 73.533, 73.683].forEach((t, i) => e(t, 'block', { k: i }));
@@ -36,5 +36,5 @@ e(86.333, 'days', { d: 2.2 }); e(88.6, 'drawer', { d: 1.6 }); e(K.dark, 'shut');
 e(K.ember, 'ember'); K.dots.forEach((t, i) => e(t, 'dot9', { k: i })); e(K.pull, 'pull', { d: 1.77 }); e(96.62, 'sparks', { d: 1.1 }); e(K.flash, 'flash'); e(101.48, 'gather', { d: 1.72 }); e(104.52, 'swell', { k: 0 }); e(106.18, 'swell', { k: 1 });
 // S10 · next line
 e(K.land, 'paperwave', { d: .46 }); e(107.88, 'pullback', { d: 1.82 }); e(111.7, 'travel', { d: 1.35 }); for (let i = 0; i < 11; i++) e(K.blank + i * SEC.S10.spb, 'cursor', { k: i });
-e(116.267, 'headin', { d: .4 }); for (let i = 0; i < 5; i++) e(116.6667 + i / 6, 'pass', { k: i }); e(K.title, 'title'); e(K.title, 'carriage', { d: .45, away: 1 }); e(121.62, 'lampdown', { d: .8 });
+e(116.50, 'headin', { d: .17 }); for (let i = 0; i < 5; i++) e(116.6667 + i / 6, 'pass', { k: i }); e(K.title, 'title'); e(K.title, 'carriage', { d: .45, away: 1 }); e(121.62, 'lampdown', { d: .8 });
 export const EV = E.sort((a, b) => a.t - b.t);

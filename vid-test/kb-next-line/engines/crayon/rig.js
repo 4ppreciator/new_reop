@@ -13,7 +13,7 @@ export function knock(C, poly) { const g = C.k.g; g.save(); g.globalAlpha = 1; g
 // fo: fill params (null = no fill), lo: outline params (null = no outline)
 export function part(C, poly, fo, lo, { occ = true, kn = true } = {}) {
   if (occ) { erase(C.l, poly); if (fo) erase(C.f, poly); }
-  if (kn) knock(C, poly);
+  if (kn && C.knock !== false) knock(C, poly);   // a shape hides what is behind it only once its outline is there
   if (fo) fill(C.f, poly, fo);
   if (lo) line(C.l, [...poly, poly[1] || poly[0]], lo);
 }

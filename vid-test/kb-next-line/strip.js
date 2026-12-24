@@ -32,11 +32,11 @@ export const headG = (g, x, y, k = 1) => { g.save(); g.translate(x, y); g.scale(
 
 // o: { y: vertical offset (0 = in place), a: alpha, sub: draw the words, fade: ink strength, only: 'dot' keeps just the last full stop }
 export const lastDot = (() => { let c = null; return () => c ??= (() => { const s = SUBS.find(x => x.id === 'L13'), D = dots(s.text), mx = Math.max(...D.x), P = []; for (let i = 0; i < D.n; i++) if (D.x[i] > mx - 4) P.push([D.x[i], D.y[i]]); const a = P.reduce((q, [x, y]) => [q[0] + x / P.length, q[1] + y / P.length], [0, 0]); return { x: XT + (a[0] + .5) * 3, y: SY + 56 + (a[1] + .5) * 3, from: mx - 4, D }; })(); })();
-// the row in the dark. k: 0 lit paper → 1 black; out: how far the words have gone out, left to right; g0: glow
+// the row in the dark. k: 0 lit paper → 1 black; out: how far the words have gone out, left to right. The last dot breathes once every 1.6 s, then draws one deep breath and is a firefly at the cut
 export function drawEmber(g, t, k, out = 0) {
-  const { D, from, x, y } = lastDot(); g.save(); g.fillStyle = `rgba(0,0,0,${k})`; g.fillRect(0, SY - 30, W, SH + 30);
-  const e = seg(k, .55, 1); if (e > 0) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < D.n; i++) { const last = D.x[i] > from, a = last ? 1 : 1 - seg(out * (D.w + 60) - D.x[i], 0, 60); if (a <= 0) continue; const n = hash(i * 1.7), fl = .8 + .2 * Math.sin(t * 9 + n * 40); g.fillStyle = `rgba(${255},${last ? 190 : 158 + 30 * n | 0},${last ? 92 : 58},${a * e * fl * (last ? 1 : .92)})`; g.beginPath(); g.arc(XT + (D.x[i] + .5) * 3, SY + 56 + (D.y[i] + .5) * 3, 1.75 + (last ? .4 : 0), 0, 7); g.fill(); }
-    const r = 34 + 26 * out, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,176,64,${.55 * e})`); q.addColorStop(.3, `rgba(255,140,40,${.2 * e})`); q.addColorStop(1, 'rgba(255,120,30,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  const { D, from, x, y } = lastDot(), swell = ss(seg(t, 92.05, 92.5)), breath = 1 + .42 * Math.sin((t - 90.9) / 1.6 * Math.PI * 2) * seg(k, .9, 1) + 1.1 * swell; g.save(); g.fillStyle = `rgba(0,0,0,${k})`; g.fillRect(0, SY - 30, W, SH + 30);
+  const e = seg(k, .55, 1); if (e > 0) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < D.n; i++) { const last = D.x[i] > from, a = last ? 1 : 1 - seg(out * (D.w + 60) - D.x[i], 0, 60); if (a <= 0) continue; const n = hash(i * 1.7), fl = .8 + .2 * Math.sin(t * 9 + n * 40); g.fillStyle = `rgba(${255},${last ? 190 : 158 + 30 * n | 0},${last ? 92 : 58},${a * e * fl * (last ? 1 : .92)})`; g.beginPath(); g.arc(XT + (D.x[i] + .5) * 3, SY + 56 + (D.y[i] + .5) * 3, 1.75 + (last ? .4 + .9 * swell : 0), 0, 7); g.fill(); }
+    const r = (34 + 26 * out) * (.88 + .12 * breath), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,176,64,${.55 * e * breath})`); q.addColorStop(.3, `rgba(255,140,40,${.2 * e * breath})`); q.addColorStop(1, 'rgba(255,120,30,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
   g.restore();
 }
 export function drawStrip(g, t, o = {}) {

@@ -71,7 +71,7 @@ export const K = {
   // S4: rooms on beats, walls, the balance hits zero, music out, lamp, stamp
   rooms: [at('S4', 5), at('S4', 6), at('S4', 7)], walls: at('S4', 9), zero: at('S4', 13), mute: at('S4', 14), lamp: at('S4', 16), stamp: at('S4', 24),
   // S5
-  clash: at('S5', 12), one: at('S5', 14),
+  run38: [56.9, 58.1], run34: [59.04, 60.0], clash: at('S5', 12), thud: at('S5', 13), one: at('S5', 14), spin: 64.85, clear: 65.06,
   // S6
   jump: at('S6', 7), inside: at('S6', 8), learned: at('S6', 9),
   // S7 cuts
@@ -79,7 +79,7 @@ export const K = {
   // S8
   drawer: 88.6, dark: 90.2, hush: [90.75, 92.5],
   // S9
-  ember: at('S9', 0), dots: [95.0, 95.28, 95.56], pull: at('S9', 4), wide26: at('S9', 6), flash: at('S9', 10), hold26: at('S9', 12),
+  ember: at('S9', 0), dots: [95, 2287 / 24, 2294 / 24], pull: at('S9', 4), wide26: at('S9', 6), flash: at('S9', 10), hold26: at('S9', 12),
   // S10
   land: at('S10', 0), reveal: at('S10', 1), blank: at('S10', 6), title: at('S10', 12), fine: at('S10', 13.5),
 };

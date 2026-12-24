@@ -56,4 +56,3 @@ export function draw(g, t) {
   for (let i = 0; i < 26; i++) { const p = hash(i * 3.1), q = hash(i * 7.7), s = hash(i * 1.9), x = ((p + t * (.006 + .01 * s)) % 1) * 2100 - 90, y = ((q - t * (.012 + .014 * s)) % 1 + 1) % 1 * 1000, r = 3 + s * s * 26; const a = (.05 + .05 * Math.sin(t * 1.3 + i)) * (1 - s * .5) * (1 - black); const q2 = g.createRadialGradient(x, y, r * .2, x, y, r); q2.addColorStop(0, `rgba(255,226,176,${a})`); q2.addColorStop(.82, `rgba(255,220,165,${a * .7})`); q2.addColorStop(1, 'rgba(255,220,165,0)'); g.fillStyle = q2; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   g.restore();
 }
-export const texts = t => t < 10 ? [] : [];
