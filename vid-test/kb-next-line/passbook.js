@@ -56,11 +56,11 @@ void main(){
   o=vec4(max(c,0.), 1.); od=vec4(zv,0.,0.,1.);
 }`;
 const FS_PAGE = COMMON + `
-uniform sampler2D dotM, H, HD, pic, pic2; uniform float picA2, pre, ruleK; uniform vec4 picR2; uniform vec2 mapS2; uniform float rev[40]; uniform float row0, pitch;
-uniform float focus, aper, wear, fade; uniform vec4 pool; uniform vec4 page; uniform float rules; uniform float headA, expo, picA, guilA, ringK;
+uniform sampler2D dotM, H, HD, pic, pic2; uniform float picA2, pre, ruleK, ruleB; uniform vec4 picR2; uniform vec2 mapS2; uniform float rev[40]; uniform float row0, pitch;
+uniform float focus, aper, wear, fade; uniform vec4 pool; uniform vec4 page; uniform float rules; uniform float headK, headA, expo, picA, guilA, ringK;
 uniform vec3 paperC, inkC, lineC; uniform vec4 picR;
 out vec4 o;
-float vis(vec2 k){ int r=int(floor((k.y-row0)/pitch)); if(r<0) return pre; if(r>=40) return 0.; return step(k.x, rev[r]); }
+float vis(vec2 k){ int r=int(floor((k.y-row0)/pitch)); if(r<0) return pre; if(r>=40) return 0.; float v=rev[r]; return v>-1.5?step(k.x,v):step(-v,k.x); }   // below −1.5: revealed from the right, back to x = −v
 // one tap of printed ink. r = blur radius in pins. nrm collects the crater slope
 float strike(vec2 p, float r, inout vec2 nrm, inout float gl){
   vec2 c=floor(p); float a=0.;
@@ -79,7 +79,7 @@ float strike(vec2 p, float r, inout vec2 nrm, inout float gl){
 }
 float inkBlur(vec2 p, float r){ // golden-angle taps over mips
   float s=0., lod=max(0., log2(max(r,.5)*1.15)); float a0=h21(gl_FragCoord.xy)*6.283;
-  for(int i=0;i<7;i++){ float f=float(i)+.5, a=a0*.15+f*2.39996, q=sqrt(f/7.)*r*.95; vec2 u=p+vec2(cos(a),sin(a))*q;
+  for(int i=0;i<7;i++){ float f=float(i)+.5, a=a0*.15+f*2.39996, q=sqrt(f/7.)*r*.95; vec2 u=p+vec2(cos(a),sin(a))*q; if(u.x<0.||u.y<0.||u.x>mapS2.x||u.y>mapS2.y) continue;
     s+=textureLod(dotM, u/mapS2, lod).r*vis(floor(vec2(u.x, u.y))); }
   return clamp(s/7.*.98,0.,1.);
 }
@@ -103,7 +103,7 @@ void main(){
     float w2=cos(p.x*.093-2.6*sin(p.y*.027))*8.-p.x*.02;
     float ga=max(ln(mod(p.y+w,5.2)-2.6,.42,r), ln(mod(p.y+w2,5.2)-2.6,.42,r)); float gm=mix(ga,.13,smoothstep(1.2,3.2,r));
     pc=mix(pc, pc*lineC, gm*.42*guilA);
-    if(rules>0.){ float pk=p.y<row0-1.?pitch*ruleK:pitch; float yy=mod(p.y-row0+pk*.5, pk)-pk*.5; pc=mix(pc, pc*lineC*lineC, ln(yy,.55,r)*.75*rules); }
+    if(rules>0.){ float pk=p.y<row0-1.?pitch*ruleK:pitch*ruleB; float yy=mod(p.y-row0+pk*.5, pk)-pk*.5; pc=mix(pc, pc*lineC*lineC, ln(yy,.55,r)*.75*rules); }
     if(picA>0.){ vec2 u=(p-picR.xy)/(picR.zw-picR.xy); if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){ vec4 t=textureLod(pic,u,max(0.,log2(r*float(textureSize(pic,0).x)/(picR.z-picR.x)))); pc=mix(pc, t.rgb*t.rgb, t.a*picA); } }
     if(picA2>0.){ vec2 u=(p-picR2.xy)/(picR2.zw-picR2.xy); if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){ vec4 t=textureLod(pic2,u,max(0.,log2(r*float(textureSize(pic2,0).x)/(picR2.z-picR2.x)))); vec3 q=t.a>.002?t.rgb/t.a:vec3(1.); pc=mix(pc, q*q, t.a*picA2); } }
     // ink
@@ -128,7 +128,7 @@ void main(){
       for(float i=0.;i<N;i++){ float f=(i+.5)/N, q=f*sqrt(f)*MR+.35, a=a0+i*2.39996; vec2 u=uv+vec2(cos(a),sin(a))*q/R; float lod=clamp(log2(q*.20+1.),0.,4.);
         vec4 dd=textureLod(HD,u,lod); if(dd.a<.01) continue; float zh=dd.r/dd.a, c=clamp(aper*abs(zh-focus)/focus*fl/max(zh,1.)*.5,.9,MR);
         float w=smoothstep(c+1.5,c-1.5-.12*c,q); if(w<=0.) continue; float fr=pow(min(c/MR,1.),1./1.5); acc+=textureLod(H,u,lod)*w/max(fr*N,1.); }
-      float ca=clamp(acc.a,0.,1.); if(acc.a>1e-4) acc.rgb*=ca/acc.a; col=col*(1.-ca*headA)+acc.rgb*headA; } }
+      float ca=clamp(acc.a,0.,1.); if(acc.a>1e-4) acc.rgb*=ca/acc.a; col=col*(1.-ca*headA)+acc.rgb*headA*headK; } }
   col*=expo; vec2 q=px/R; col*=1.-1.05*dot(q,q);
   col=col*(1.+col*.42)/(1.+col*.62); col=pow(clamp(col,0.,1.),vec3(1./2.2)); col+=(h21(gl_FragCoord.xy+.5)-.5)/255.;
   o=vec4(col,1.);
@@ -177,8 +177,8 @@ export function makePassbook(W = 1920, H = 1080) {
       const u = PP.u; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tDot); gl.uniform1i(u('dotM'), 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tHead); gl.uniform1i(u('H'), 1); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tPic); gl.uniform1i(u('pic'), 2); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tHD); gl.uniform1i(u('HD'), 3); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, tPic2); gl.uniform1i(u('pic2'), 4); gl.activeTexture(gl.TEXTURE0);
       gl.uniform2f(u('mapS2'), ...map); const rv = new Float32Array(40).fill(-1); (o.reveal || []).forEach((v, i) => { rv[i] = v; }); gl.uniform1fv(u('rev'), rv);
       gl.uniform1f(u('row0'), o.row0 ?? 0); gl.uniform1f(u('pitch'), o.pitch ?? 32); gl.uniform1f(u('focus'), foc); gl.uniform1f(u('aper'), o.aper ?? 1); gl.uniform1f(u('wear'), o.wear ?? .25); gl.uniform1f(u('fade'), o.fade ?? 1);
-      gl.uniform4f(u('pool'), ...(o.pool || [0, 0, 1e5, .3])); gl.uniform4f(u('page'), ...(o.page || [-1e5, -1e5, 1e5, 1e5])); gl.uniform1f(u('rules'), o.rules ?? 1); gl.uniform1f(u('headA'), o.headA ?? 1); gl.uniform1f(u('expo'), o.expo ?? 1);
-      gl.uniform1f(u('picA'), o.picA ?? 0); gl.uniform4f(u('picR'), ...(o.picR || [0, 0, 1, 1])); gl.uniform1f(u('picA2'), o.picA2 ?? 0); gl.uniform4f(u('picR2'), ...(o.picR2 || [0, 0, 1, 1])); gl.uniform1f(u('pre'), o.pre ?? 0); gl.uniform1f(u('ruleK'), o.ruleK ?? 1); gl.uniform1f(u('guilA'), o.guil ?? 1); gl.uniform1f(u('ringK'), o.press ?? 1);
+      gl.uniform4f(u('pool'), ...(o.pool || [0, 0, 1e5, .3])); gl.uniform4f(u('page'), ...(o.page || [-1e5, -1e5, 1e5, 1e5])); gl.uniform1f(u('rules'), o.rules ?? 1); gl.uniform1f(u('headA'), o.headA ?? 1); gl.uniform1f(u('headK'), o.headK ?? 1); gl.uniform1f(u('expo'), o.expo ?? 1);
+      gl.uniform1f(u('picA'), o.picA ?? 0); gl.uniform4f(u('picR'), ...(o.picR || [0, 0, 1, 1])); gl.uniform1f(u('picA2'), o.picA2 ?? 0); gl.uniform4f(u('picR2'), ...(o.picR2 || [0, 0, 1, 1])); gl.uniform1f(u('pre'), o.pre ?? 0); gl.uniform1f(u('ruleK'), o.ruleK ?? 1); gl.uniform1f(u('ruleB'), o.ruleB ?? 1); gl.uniform1f(u('guilA'), o.guil ?? 1); gl.uniform1f(u('ringK'), o.press ?? 1);
       gl.uniform3f(u('paperC'), ...hex(o.paper || '#F1EADB')); gl.uniform3f(u('inkC'), ...hex(o.ink || '#11133B')); gl.uniform3f(u('lineC'), ...hex(o.line || '#8FC3B4'));
       gl.drawArrays(gl.TRIANGLES, 0, 3); return cv;
     },

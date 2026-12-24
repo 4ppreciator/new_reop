@@ -8,7 +8,7 @@ export const ROW = { A: 36, B: 68, C: 100 }, X0 = { A: 40, B: 24, C: 24 };
 export const DOT = [0, 0];   // the last full stop, measured from the glyph itself
 export const book = () => { if (!PB) { PB = makePassbook(); const D = dots('1963.02.01.'), mx = Math.max(...D.x), ys = [...D.y].filter((_, i) => D.x[i] === mx); DOT[0] = X0.C + mx + .5; DOT[1] = ROW.C + Math.max(...ys) + .5; PB.setMap(256, 192, [{ x: X0.A, y: ROW.A, d: dots('국민은행') }, { x: X0.B, y: ROW.B, d: dots('김국민 님') }, { x: X0.C, y: ROW.C, d: dots('1963.02.01.') }]); } return PB; };
 // when each row's columns fire (frames are strikes: one column per frame for the names)
-const A = t => X0.A + 7 + t * 24, B0 = 3.92, B = t => X0.B + (t - B0) * 24, C0 = 9.75, C = t => X0.C + (t - C0) * 96;
+const A = t => X0.A + 7 + t * 24, B0 = 3.92, B = t => X0.B + (t - B0) * 24, C0 = 10.05, C = t => X0.C + (t - C0) * 150;
 const endA = X0.A + 64, endB = X0.B + 72, endC = X0.C + 88;
 // camera keys: [t, [ex, ey, ez, ax, ay, az, fx, fy, fov, aper]]
 const cam = track([
@@ -21,7 +21,8 @@ const cam = track([
   [7.55, [44, 98, 44, 57, 50, 0, 56, 44, 34, 3.8]],
   [8.45, [47, 98, 43, 58, 51, 0, 56, 44, 34, 3.8]],
   [9.10, [45, 122, 42, 57, 77, 0, 56, 76, 34, 3.6]],
-  [9.75, [46, 124, 43, 58, 80, 0, 56, 76, 34, 3.6]],
+  [9.55, [46, 124, 43, 58, 79, 0, 56, 76, 34, 3.6]],
+  [10.05, [56, 146, 44, 64, 103, 0, 50, 107, 34, 3.4]],
   [10.70, [84, 142, 38, 96, 106, 0, 104, 108, 34, 3.2]],
 ]);
 export function view(t) {
@@ -38,11 +39,11 @@ export async function init() { book(); }
 export function draw(g, t) {
   const v = view(t), fr = Math.round(t * 24);
   // head path: row A → carriage return → row B → return → row C
-  const parkA = eio(seg(t, 2.38, 2.75)), cr1 = eio(seg(t, 3.15, 3.80)), cr2 = eio(seg(t, 9.30, C0 - .02));
+  const parkA = eio(seg(t, 2.38, 2.75)), cr1 = eio(seg(t, 3.15, 3.80)), cr2 = eo(seg(t, 9.80, C0 - .01));
   let hx = Math.min(A(t), endA) + 3.4 + parkA * 14, hy = ROW.A + 8, lift = 0;
   if (t > 3.15) { hx = lerp(endA + 17.4, X0.B + 3, cr1); hy = lerp(ROW.A + 8, ROW.B + 8, cr1); lift = 9 * Math.sin(Math.PI * cr1); }
   if (t > B0) { hx = Math.min(B(t), endB) + 3.4 + eio(seg(t, 6.95, 7.3)) * 70; hy = ROW.B + 8; lift = 0; }
-  if (t > 9.30) { hx = lerp(-70, X0.C + 3, cr2); hy = ROW.C + 8; lift = 0; }
+  if (t > 7.4) { hx = lerp(-90, X0.C + 3, cr2); hy = ROW.C + 8; lift = 0; }
   if (t > C0) hx = Math.min(C(t), endC) + 3.4 + ei(seg(t, 10.68, 11.1)) * 150;
   const striking = (t < 2.38) || (t > B0 && B(t) < endB) || (t > C0 && C(t) < endC);
   const j = striking ? (fr % 2 ? .22 : -.05) : 0, sk = striking ? [(hash(fr) - .5) * .07, (hash(fr + 9) - .5) * .07] : [0, 0];
