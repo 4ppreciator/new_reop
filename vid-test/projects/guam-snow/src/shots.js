@@ -50,7 +50,8 @@ const S3 = { name: 'forest', a: CUT[2], b: CUT[3], need: ['tent'], mb: s => s < 
   return { S: I.S, cam, post: { bloom: .6, exp: 1.06, flash: .5 * (1 - ss(16.28, 16.75, s)), fcol: 0xffd0f4, ca: .005 * ss(27.0, 27.6, s) } };
 } };
 
-const S4 = { name: 'sleigh', a: CUT[3], b: CUT[4], need: ['sing', 'mask'], mb: s => s < 28.1 || s > 33.7 ? 5 : 2, draw(s) {
+const S4 = { name: 'sleigh', a: CUT[3], b: CUT[4], need: ['sing', 'mask'], mb: s => 8, // the snow streams past much faster than the camera
+  draw(s) {
   const sx = keys([[27.6, [-34, -7, -8]], [29.2, [-4, .6, 0]], [30.6, [0, 0, 0]], [33.2, [1.2, .2, 0]], [34.64, [3.0, .5, 0]]], s);
   path([[27.6, [2, -14, 27, -6, -10, 0, 48, .1]], [28.3, [2, -1.2, 27, -5, 1.6, 0, 46, .05]], [29.5, [1.5, 1.0, 19.5, .2, 1.3, 0, 42, 0]], [30.9, [-4.4, 1.7, 9.6, -2.6, 1.35, 0, 40, -.03]], [32.0, [-1.4, 1.8, 9.2, -1.6, 1.3, 0, 40, .02]], [33.0, [2.0, 2.6, 13.6, 1.0, 1.4, 0, 42, .04]], [34.0, [9.6, 2.5, 8.6, 8.4, 1.9, .3, 42, .05]], [34.64, [14.3, 2.35, 4.4, 12.5, 2.2, .6, 40, .02]]], s, .05);
   SK.U.rig.position.set(...sx); SK.U.update(s, cam); SK.U.rig.position.x = sx[0]; SK.U.rig.position.y += sx[1]; SK.U.rig.position.z = sx[2]; SK.U.moon.position.set(lerp(-26, 10, lin(27.6, 32, s)) + 2, 15, -72); SK.U.sl.userData.sg.userData.cards.forEach((c, i) => { c.rotation.z = .02 * Math.sin(beatIdx(s) * 1.57 + i); });
