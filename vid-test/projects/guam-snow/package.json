@@ -1,0 +1,15 @@
+{
+  "name": "guam-snow",
+  "private": true,
+  "description": "괌에 눈이 내린 밤: Three.js로 한 프레임씩 그리는 크리스마스 영상",
+  "scripts": {
+    "still": "node render.cjs --fast --out out/still --at",
+    "render": "node render.cjs --from 0 --to 2940 --out out/frames"
+  },
+  "dependencies": {
+    "@fontsource/bagel-fat-one": "5.3.1",
+    "@fontsource/gowun-batang": "5.3.1",
+    "opentype.js": "2.0.2",
+    "three": "0.180.0"
+  }
+}
