@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>경로를 이탈했습니다</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}#stage{position:absolute;left:0;top:0}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="stage"></div>
+<script type="module">
+// ?page=brick renders the 3D frames (tools/brick_frames.mjs); the default page is the whole film.
+const p = new URLSearchParams(location.search).get('page');
+import(p === 'brick' ? './brick/scene.js' : './js/film.js').catch(e => { setTimeout(() => { throw e; }); });
+</script></body></html>
