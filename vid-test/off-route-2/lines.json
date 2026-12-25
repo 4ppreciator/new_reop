@@ -1,0 +1,264 @@
+{
+ "chars": {
+  "navi": "A crisp, bright Korean woman in her early thirties, the voice of a car navigation system. Perfectly clear standard Seoul pronunciation, deadpan, polite and precise, brisk pace, dry comedic timing.",
+  "bok": "A cute, small, clever young Korean man with a light, slightly nasal tenor voice, like a nervous cartoon mascot. Polite, flustered, lively and quick.",
+  "gov": "A booming, bossy middle-aged Korean man with a very deep chesty voice, loud, impatient, theatrical, like a cartoon boss barking orders. Fast and forceful.",
+  "cand": "An over-excited middle-aged Korean politician shouting a campaign speech into a microphone, hearty, slick, energetic baritone, fast.",
+  "crowd": "A bored, skeptical young Korean woman, flat and unimpressed, casual tone.",
+  "invA": "An American businessman speaking Korean with a strong English accent, surprised, low relaxed voice.",
+  "invB": "A sharp European businesswoman speaking Korean with a foreign accent, suspicious, quick.",
+  "invC": "An American businessman whispering in Korean with a strong English accent, conspiratorial, quiet."
+ },
+ "lines": [
+  [
+   "a1",
+   "navi",
+   "안내를 시작합니다. 목적지, 세종."
+  ],
+  [
+   "a2",
+   "bok",
+   "어? 저요?"
+  ],
+  [
+   "a3",
+   "gov",
+   "출발!"
+  ],
+  [
+   "a4",
+   "navi",
+   "경로를 이탈했습니다."
+  ],
+  [
+   "a5",
+   "gov",
+   "아직 출발도 안 했는데?"
+  ],
+  [
+   "c1",
+   "gov",
+   "한국은행! 너 세종 가!"
+  ],
+  [
+   "c2",
+   "bok",
+   "저 공공기관도 아니고요!"
+  ],
+  [
+   "c3",
+   "bok",
+   "법에도 본점은 서울이고요!"
+  ],
+  [
+   "c4",
+   "bok",
+   "집 고친 지도 삼 년 됐는데요!"
+  ],
+  [
+   "c5",
+   "gov",
+   "그럼 법을 바꾸면 되지!"
+  ],
+  [
+   "c6",
+   "bok",
+   "언제요?"
+  ],
+  [
+   "c7",
+   "gov",
+   "삼! 이! 일!"
+  ],
+  [
+   "c8",
+   "navi",
+   "과속 단속 구간입니다."
+  ],
+  [
+   "d1",
+   "navi",
+   "이사 한 번 가지고 왜 난리냐고요?"
+  ],
+  [
+   "d2",
+   "navi",
+   "경제가 자동차라면, 정치는 액셀을 좋아합니다. 선거 앞에선 더요."
+  ],
+  [
+   "d3",
+   "cand",
+   "돈 풉니다! 꽉 잡으세요!"
+  ],
+  [
+   "d4",
+   "navi",
+   "처음엔 신나죠. 그러다 물가가 끓습니다."
+  ],
+  [
+   "d5",
+   "cand",
+   "이번엔 진짜, 물가 잡겠습니다!"
+  ],
+  [
+   "d6",
+   "crowd",
+   "안 믿어요."
+  ],
+  [
+   "d7",
+   "navi",
+   "그래서 조수석에 브레이크를 하나 더 답니다. 도로연수 차처럼요."
+  ],
+  [
+   "d8",
+   "navi",
+   "표가 필요 없는 깐깐한 강사. 그게 독립된 중앙은행입니다."
+  ],
+  [
+   "d9",
+   "navi",
+   "열여섯 나라를 비교해 보니, 독립적일수록 물가가 낮았고요."
+  ],
+  [
+   "e1",
+   "navi",
+   "한국은행은 천구백오십년에 태어났는데요."
+  ],
+  [
+   "e2",
+   "navi",
+   "의장 자리엔, 재무부 장관이 앉아 있었죠."
+  ],
+  [
+   "e3",
+   "navi",
+   "그래서 별명이, 재무부 남대문 출장소."
+  ],
+  [
+   "e4",
+   "navi",
+   "제자리를 찾은 건, 외환위기를 겪은 천구백구십칠년입니다."
+  ],
+  [
+   "f1",
+   "bok",
+   "그냥 제가 바다 보면서 일하고 싶으면요?"
+  ],
+  [
+   "f2",
+   "navi",
+   "문제없습니다."
+  ],
+  [
+   "f3",
+   "bok",
+   "산골에서 백숙 먹으면서는요?"
+  ],
+  [
+   "f4",
+   "navi",
+   "맛있겠습니다. 문제없습니다."
+  ],
+  [
+   "g1",
+   "bok",
+   "그럼 정부가 시켜서, 세종 가는 건요?"
+  ],
+  [
+   "g2",
+   "navi",
+   "문제 있습니다."
+  ],
+  [
+   "g3",
+   "gov",
+   "아니, 똑같은 이사잖아!"
+  ],
+  [
+   "g4",
+   "navi",
+   "어디로 가느냐보다, 누가 정하느냐가 중요하니까요."
+  ],
+  [
+   "h1",
+   "navi",
+   "이삿짐을 검사하겠습니다. 책상, 서류, 동전."
+  ],
+  [
+   "h2",
+   "navi",
+   "잠깐. 브레이크가 실려 있습니다."
+  ],
+  [
+   "h3",
+   "navi",
+   "지금, 독립성이 실려 나가는 중입니다."
+  ],
+  [
+   "i1",
+   "navi",
+   "바깥에선 이렇게 보겠죠."
+  ],
+  [
+   "i2",
+   "invA",
+   "시키면 가는 은행이네?"
+  ],
+  [
+   "i3",
+   "invB",
+   "그럼 금리도, 시키면 내리겠네?"
+  ],
+  [
+   "i4",
+   "invC",
+   "돈 뺄까?"
+  ],
+  [
+   "j1",
+   "navi",
+   "오이씨디 서른여덟 나라 중, 서른여섯은 수도에. 둘은 금융 중심지에 있습니다."
+  ],
+  [
+   "j2",
+   "navi",
+   "균형발전 하자고 중앙은행을 옮긴 나라는, 영."
+  ],
+  [
+   "j3",
+   "navi",
+   "이사 비용은, 일조 원입니다."
+  ],
+  [
+   "k1",
+   "gov",
+   "다 왔다, 세종!"
+  ],
+  [
+   "k2",
+   "bok",
+   "잠깐만요!"
+  ],
+  [
+   "k3",
+   "navi",
+   "경로를 다시 탐색합니다."
+  ],
+  [
+   "k4",
+   "bok",
+   "지방 살리기, 저도 찬성이에요."
+  ],
+  [
+   "k5",
+   "bok",
+   "근데 갈 때 가더라도, 제가 정할게요."
+  ],
+  [
+   "k6",
+   "navi",
+   "목적지 부근입니다. 안내를 종료합니다."
+  ]
+ ]
+}

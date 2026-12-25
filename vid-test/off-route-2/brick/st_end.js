@@ -1,0 +1,6 @@
+import { G, at, box, RED } from './parts.js'; import { makeBank } from './actors.js'; import { X, HOME } from '../js/shots.js'; import { DOT } from '../js/end.js'; import { clamp } from '/core/lib.js';
+const st = t => Math.floor(t * 12 + 1e-6) / 12, bounce = (u, a, k, w) => u > 0 ? a * Math.exp(-u * k) * Math.abs(Math.sin(u * w)) : 0;
+export function build(S) {
+  const g = G(), m = S.m; g.position.x = X.end; const h = HOME(0, { w: 62, fy: 812 }), k = h.f / (h.p[2] + 14.8), b = G(at(box(3, 3, 1.2, RED), 0, 0, 0)); b.rotation.x = Math.PI / 2; g.add(b); const wx = (DOT[0] - h.cx) / k, wy = h.p[1] - (DOT[1] - h.cy) / k + 1.5; const bank = makeBank(); g.add(bank); bank.scale.setScalar(.62);
+  return { g, update(t) { const q = st(t), f = Math.floor(q * 12), u = t - m.dot; b.visible = u > -.22; at(b, wx, wy, -14.9 + (u < 0 ? 900 * u * u : .25 * Math.exp(-u * 16) * Math.abs(Math.sin(u * 40)))); b.rotation.z = u < 0 ? 4 * u : 0; at(bank, 21.6, .4 + bounce(u, 1.2, 6, 11), 5.5); bank.rotation.y = -.2; const wave = t > m.src; bank.face({ look: wave ? [0, 0] : [-.8, .5], mouth: u > 0 && u < .4 ? 'open' : 'shut', arm: [.35, wave ? 2.5 + .3 * Math.sin(q * 14) : .35], lid: f % 26 === 5 ? 1 : 0 }); return { span: 45 }; } };
+}

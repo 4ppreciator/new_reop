@@ -1,0 +1,18 @@
+// The bank counts its reasons up, the government counts them down. Then the speeding ticket.
+import { tx, rise, rule, slot, snap, bez, mk, clamp, K, SIG, PG, PP, L1, L2, BEAT, W, H } from './type.js'; import { X } from './shots.js';
+let shot = null;
+export async function init(S, api) { const f = await api.frame(S.t0 + S.m.flash); shot = mk(1040, 720); const q = shot.getContext('2d'); q.fillStyle = '#dcdad4'; q.fillRect(0, 0, 1040, 720); if (f) { q.filter = 'grayscale(1) contrast(1.35)'; q.drawImage(f, 970, 330, 950, 658, 0, 0, 1040, 720); q.filter = 'none'; } }
+export function under(g, t, S, { wall }) {
+  const m = S.m; wall(X.wall + 1, { w: 58.5, fy: 815 }); if (t > m.flash) return; const up = m.sh.map((h, i) => [h, String(i + 1)]), dn = m.dig.map((h, i) => [h, String(3 - i), SIG]);
+  slot(g, [...up, [m.pull, ''], ...dn], 640, 500, 430, t, { w: 320 }); rise(g, '못 가는 이유', 102, 252, 92, t, m.sh[0] + .1, { out: m.pull - .1 }); rise(g, '출발까지', 102, 252, 92, t, m.dig[0] + .1, {});
+}
+const row = (g, a, b, y, t, T0) => { rise(g, a, 1180, y, 46, t, T0, { f: 'GothicS' }); rise(g, b, 1824, y, 46, t, T0 + .05, { al: 'right' }); rule(g, 1180, y + 24, 644 * snap(t, T0 + .1, .25), K, 3); };
+export async function top(g, t, S, api) {
+  const m = S.m; if (t < m.flash) return; if (!shot) await init(S, api); g.setTransform(1, 0, 0, 1, 0, 0); if (t < m.paper - .26) { g.fillStyle = '#fff'; g.globalAlpha = 1; if (t < m.flash + 1 / 24) g.fillRect(0, 0, W, H); else { g.fillStyle = 'rgba(255,255,255,.55)'; if (t < m.flash + 3 / 24) g.fillRect(0, 0, W, H); } }
+  const u = snap(t, m.paper, .3), o = bez((t - S.len + .16) / .4); if (u <= 0) return; g.save(); g.translate(0, (1 - u) * H - o * H * 1.02); const z = 1 + .022 * Math.max(0, t - m.paper) / 3.6; g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 50; g.fillStyle = PP; g.fillRect(0, 0, W, H); g.restore(); g.drawImage(shot, 96, 178, 1000, 692); g.strokeStyle = SIG; g.lineWidth = 6; const c = snap(t, m.paper + .32, .2); if (c > 0) { const x = 640, y = 540, r = 262 + 160 * (1 - c); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { g.beginPath(); g.moveTo(x + a * r, y + b * (r - 70)); g.lineTo(x + a * r, y + b * r); g.lineTo(x + a * (r - 70), y + b * r); g.stroke(); } }
+  tx(g, '과속 단속', 96, 128, 84, K); tx(g, '제2026-12-23호', 1824, 128, 44, K, { al: 'right', f: 'GothicS' }); rule(g, 96, 152, 1728, K, 6);
+  const T0 = m.paper + .22; row(g, '정부 이전 계획 발표', '12월 23일', 236, t, T0); row(g, '여당 의원 법안 발의', '12월 23일', 326, t, T0 + BEAT / 2); rise(g, '걸린 시간', 1180, 428, 46, t, T0 + BEAT * .75, { f: 'GothicS' }); rise(g, '0일', 1166, 800, 400, t, T0 + BEAT, { c: SIG }); g.restore();
+}
+export const nobar = (t, S) => t > S.m.paper - .1 && t < S.len - .1;
+export const texts = (t, S) => { const m = S.m, o = []; if (t > m.paper + .3 && t < S.len - .1) { o.push({ id: 'd', text: '정부 이전 계획 발표 12월 23일 여당 의원 법안 발의 12월 23일', x0: 1180, y0: 190, x1: 1824, y1: 350, pass: true }); if (t > m.paper + .64) o.push({ id: 'z', text: '걸린 시간 0일', x0: 1166, y0: 390, x1: 1824, y1: 820 }); } return o; };
+export const events = S => { const m = S.m; return [{ t: .05, type: 'skid' }, ...m.sh.map((t, i) => ({ t, type: 'brick', i })), { t: m.pull, type: 'pull' }, { t: m.pull + .48, type: 'brick', i: 3 }, ...m.dig.map((t, i) => ({ t, type: 'count', i })), { t: m.dig[0], type: 'rev', len: m.go - m.dig[0], g: .65 }, { t: m.go + .15, type: 'zoom' }, { t: m.crash, type: 'crash' }, { t: m.flash, type: 'shutter' }, { t: m.paper, type: 'paper' }, { t: m.paper + .22 + BEAT, type: 'stamp' }, { t: S.len - .14, type: 'paper', g: .7 }]; };

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>경로를 이탈했습니다</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}#stage{position:absolute;left:0;top:0}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="stage"></div>
+<script type="module">
+// ?page=3d renders the brick layer (tools/frames.mjs), ?page=desk the two desk scenes (tools/desk_frames.mjs), ?page=poster3d and ?page=poster the poster (tools/poster.mjs); the default page is the film: paper and type in 2D, the brick layer on top.
+const p = new URLSearchParams(location.search).get('page');
+import(p === '3d' ? './brick/stage.js' : p === 'desk' ? './brick/desk.js' : p === 'poster3d' ? './brick/poster.js' : p === 'poster' ? './js/poster.js' : './js/film.js').catch(e => { setTimeout(() => { throw e; }); });
+</script></body></html>

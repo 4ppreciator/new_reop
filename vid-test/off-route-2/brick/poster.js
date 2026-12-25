@@ -1,0 +1,7 @@
+// The poster's brick layer: a road gantry carrying the title, the lorry with the bank under it.
+import { scene, paper, done, floor, wall, mask } from './engine.js'; import { road, letter, box, at, G, RED, INK, COL } from './parts.js'; import { makeBank, makeTruck } from './actors.js'; import { TXT, PX } from './st_title.js'; import { CAM } from '../js/poster.js';
+const g = G(), Y = 17.2; scene.add(road, g); road.at(0, 0);
+g.add(at(box(62, 3, 1.2, INK), 1.1, Y - 1.2, -2)); for (const x of [-28.5, 30.5]) for (let i = 0; i < 5; i++) g.add(at(box(2, 2, 3.2, '#8d9298', { tile: true }), x, i * 3.2, -2));
+TXT.forEach((c, i) => { const red = i === 3 || i === 4, b = letter(c, 6, 7.4, 3, red ? RED : COL.white, red ? '#fff' : '#111'); g.add(b); if (i === 3) { at(b, PX[i] - .1, Y + .55, -.6); b.rotation.set(0, .12, .17); } else if (i === 4) { at(b, PX[i] + .5, Y - 7.6, 3.4); b.rotation.set(.08, -.3, -.42); } else at(b, PX[i], Y, -2); });
+const x = 17.7, truck = makeTruck(), bank = makeBank(); g.add(truck, bank); at(truck, x, .4, 5.5); truck.rotation.z = .02; at(bank, x - 4.6, 2.72, 5.5); bank.rotation.z = .1; bank.face({ look: [-.9, .75], mouth: 'wide', arm: [2.7, 1.7] });
+floor.position.x = wall.position.x = mask.position.x = 0; window.DUR = 1; window.EV = []; window.TEXTS = () => []; window.render = () => { paper(CAM, { x: 0, z: 0, span: 46, cspan: 50, y: 8 }); done(); }; window.render(); window.render(); window.READY = true;

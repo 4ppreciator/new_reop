@@ -1,0 +1,23 @@
+「경로를 이탈했습니다」 두 번째 판 (한국은행 세종 이전, 왜 문제일까요?)
+
+원작
+  한국은행 세종 이전을 다룬 카드뉴스 17장 (워터마크 GTMNYG). 논리와 순서를 바탕으로 이야기와 그림, 대사를 새로 각색했고 카드 이미지는 쓰지 않았습니다.
+  사실 확인과 출처는 FACTS.md 에 있습니다. 캐릭터의 대사와 해외 투자자의 반응은 이해를 돕기 위한 각색입니다.
+
+그림과 움직임
+  전부 코드로 그렸습니다 (three.js, Canvas 2D). 스타일 안내와 렌더링 도구: Lemo-Opuscar by Lemomo (LemoLab), https://github.com/lemomo-ai/lemo-opuscar
+    쓴 스타일은 두 가지: Brick Toy, Swiss Motion Graphics
+    brick/bricks.js 의 블록 형상 계산은 라이브러리의 코드(MIT)를 고쳐 썼습니다.
+  three.js (MIT), Chromium + Playwright (렌더링)
+  목재 상판 American Walnut Veneer, 찻잔 Tea Set 01: Poly Haven, CC0 (https://polyhaven.com)
+  블록은 특정 회사의 제품이 아닌 일반 조립 블록이며, 실제 상표나 로고는 쓰지 않았습니다.
+
+글꼴 (SIL Open Font License 1.1, 전문은 fonts/OFL.txt. fonts/ 에는 쓰는 글자만 남겼습니다)
+  Gothic A1 (HanYang I&C). 화면의 모든 글자, 바닥에 세운 두꺼운 글자와 블록 옆면의 인쇄까지 이 한 가지입니다.
+
+목소리
+  Qwen3-TTS 1.7B VoiceDesign (Alibaba Qwen, Apache-2.0)로 글 설명만 주고 만든 합성 목소리입니다. 실제 인물의 목소리를 흉내 내지 않았습니다.
+
+음악과 효과음
+  전부 이 영상을 위해 새로 작곡하고 합성했습니다 (music/score.py, music/fx.py). 144 BPM, 한 악단: 장난감 피아노, 우쿨렐레, 콘트라베이스 피치카토, 튜바, 작은북, 박수, 킥, 블록 소리.
+  악기 샘플 (CC0): FreePats project (freepats.zenvoid.org), VS Chamber Orchestra: Community Edition (Versilian Studios), Versilian Community Sample Library (Versilian Studios)
