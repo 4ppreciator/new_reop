@@ -2,10 +2,15 @@ import cv2,numpy as np,glob,os,sys
 from concurrent.futures import ProcessPoolExecutor
 K=sorted(int(os.path.basename(f)[:5]) for f in glob.glob("film/m/raw/*.png"))
 KS=set(K)
-def raw(k):
-    m=cv2.imread(f"film/m/raw/{k:05d}.png",0); q=1400/m.shape[1]; h=m.shape[0]
-    m[:int(330/q),:int(40/q)]=0; m[int(330/q):,:int(22/q)]=0; return m
 el=lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
+SIGN=[(872,880),(944,964),(1064,1072),(2052,2060)]   # LED lettering caught between the soloist and the right-hand pair: hold the gap to the clean samples either side
+def load(k):
+    m=cv2.imread(f"film/m/raw/{k:05d}.png",0); m[:330,:40]=0; m[330:,:22]=0; return m
+def raw(k):
+    m=load(k)
+    for a,b in SIGN:
+        if a<=k<=b: m[:,1030:1180]=np.minimum(m,cv2.dilate(np.maximum(load(a-4),load(b+4)),el(5)))[:,1030:1180]
+    return m
 def longm(k):
     nb=[raw(k+4*j) for j in range(-6,7,2) if k+4*j in KS]
     return cv2.dilate(np.median(np.stack(nb),0).astype(np.uint8),el(49)).astype(np.float32)
