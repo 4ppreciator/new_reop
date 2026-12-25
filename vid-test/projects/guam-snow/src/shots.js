@@ -89,8 +89,9 @@ const FB = [68.4, 68.94, 69.47, 69.6, 70.0, 70.55, 71.08, 71.2, 71.6, 72.15, 72.
 const S9 = { name: 'sky', a: CUT[8], b: CUT[9], need: ['tent', 'sing', 'mask'], mb: s => s > 75.4 ? 3 : 1, draw(s) {
   path([[67.87, [0, 30, 30, 0, 14, -10, 50, 0]], [69.6, [-20, 13.5, 32, 0, 7.5, -4, 48, -.05]], [71.6, [-6, 7.6, 31, 0, 8.6, -6, 48, 0]], [73.6, [15, 10.5, 29, 0, 7.0, -4, 48, .05]], [75.3, [5, 6.6, 23, 0, 5.0, 0, 44, .02]], [76.44, [0, 3.2, 9.8, 0, 2.9, 0, 38, 0]]], s, .06);
   FB.forEach((t, i) => FW.u.B.value[i] = t); FW.u.t.value = s; const L = FB.reduce((a, t) => a + (s > t ? Math.exp(-(s - t) * 2.6) : 0), 0);
-  { const u = lin(68.6, 75.6, s), a = lerp(2.7, -1.6, u), R = 17.5; sled.position.set(Math.cos(a) * R * 1.12, 10.4 + 2.2 * Math.sin(u * 7), Math.sin(a) * R * .8 + 1); sled.rotation.set(0, 0, 0); const an = -a + Math.PI / 2 + Math.PI; sled.rotation.y = an + Math.PI; sled.rotation.x = .1; const hb = beatIdx(s) * Math.PI; sled.userData.deer.forEach((d, i) => d.userData.pose(hb + (i >> 1) * .9)); }
-  isle(s, { aurora: 1.15, kids: 99, edge: 0, lights: 1 }, { fw: true, sled: s > 68.6, fog: .007, fk: .006 }); I.U.hemi.intensity = 1.6 + .5 * Math.min(1.6, L);
+  { const u = Math.min(1, (s - 68.6) / 7), a = lerp(2.7, -1.6, u), R = 17.5, k = 1 - lin(67.87, 69.5, s); // swoops in from beyond the left edge, then laps the island
+    sled.position.set(Math.cos(a) * R * 1.12 - 30 * k * k, 10.4 + 2.2 * Math.sin(u * 7), Math.sin(a) * R * .8 + 1); sled.rotation.set(0, 0, 0); sled.rotation.y = Math.atan2(Math.cos(a) * 10.7, Math.sin(a) * 10.7 + 36.8 * k); sled.rotation.x = .1; const hb = beatIdx(s) * Math.PI; sled.userData.deer.forEach((d, i) => d.userData.pose(hb + (i >> 1) * .9)); }
+  isle(s, { aurora: 1.15, kids: 99, edge: 0, lights: 1 }, { fw: true, sled: true, fog: .007, fk: .006 }); I.U.hemi.intensity = 1.6 + .5 * Math.min(1.6, L);
   return { S: I.S, cam, post: { bloom: .65, exp: 1.08, flash: 1 - ss(67.87, 68.55, s), fcol: 0xffe9c0 } };
 } };
 
