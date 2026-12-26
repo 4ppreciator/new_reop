@@ -1,0 +1,15 @@
+달팽이 등대 (도트 스프라이트 → 블록 샘플)
+
+캐릭터
+  달팽이 세 단계: 이 영상을 위해 새로 그린 도트 스프라이트 (tools/draw.py → sprites/)
+  그림 크기(68×56 투명 PNG)는 pokesprite의 규격을 따랐습니다. pokesprite의 그림과 코드는 들어 있지 않습니다. https://github.com/msikma/pokesprite
+그림과 움직임
+  전부 코드로 그렸습니다. three.js (MIT), Chromium + Playwright (렌더링)
+  스타일 안내와 렌더링 도구: Lemo-Opuscar (코드 MIT), https://github.com/lemomo-ai/lemo-opuscar
+  js/bricks.js: 앞선 샘플 pixel-brick의 블록 코드를 그대로 가져왔습니다. 형상 계산은 위 라이브러리의 코드(MIT)를 고친 것입니다.
+  목재 American Walnut Veneer, 찻잔 Tea Set 01, 배경 조명 Photo Studio Loft Hall: Poly Haven, CC0 (https://polyhaven.com)
+  블록은 특정 회사의 제품이 아닌 일반 조립 블록이며, 상표나 로고는 쓰지 않았습니다.
+글꼴
+  Jua (The Jua Project Authors), SIL Open Font License 1.1 (fonts/OFL.txt)
+음악과 효과음
+  이 영상을 위해 새로 쓰고 합성했습니다 (audio/mix.py). 120 BPM, D장조. 외부 음원은 쓰지 않았습니다.
