@@ -1,0 +1,31 @@
+{
+  "title": "트롤 도감 #01 조별과제 잠수범",
+  "cast": {
+    "narr":   {"voice": "ko-KR-InJoonNeural",             "rate": "-4%",  "pitch": "-2Hz",  "formant": 1.0},
+    "troll":  {"voice": "ko-KR-HyunsuMultilingualNeural", "rate": "+14%", "pitch": "+14Hz", "formant": 1.06},
+    "leader": {"voice": "ko-KR-SunHiNeural",              "rate": "+6%",  "pitch": "+0Hz",  "formant": 1.0},
+    "prof":   {"voice": "ko-KR-InJoonNeural",             "rate": "-8%",  "pitch": "-10Hz", "formant": 0.88}
+  },
+  "lines": [
+    {"id": "n1", "who": "narr",   "text": "조별과제엔, 꼭 한 명 있습니다."},
+    {"id": "t1", "who": "troll",  "text": "저요! 자료 조사 할게요!"},
+    {"id": "l1", "who": "leader", "text": "오, 든든한데요?"},
+    {"id": "n2", "who": "narr",   "text": "그리고 그는, 잠수했습니다."},
+    {"id": "l2", "who": "leader", "text": "자료 어디까지 됐어요?"},
+    {"id": "l3", "who": "leader", "text": "저기요?", "rate": "-4%", "pitch": "+8Hz"},
+    {"id": "l4", "who": "leader", "text": "살아 계세요?", "rate": "-12%", "pitch": "+14Hz"},
+    {"id": "n3", "who": "narr",   "text": "무려, 삼 주 동안."},
+    {"id": "l5", "who": "leader", "text": "읽었잖아요!", "rate": "+10%", "pitch": "+30Hz"},
+    {"id": "n4", "who": "narr",   "text": "결국 셋이서, 이틀 밤을 새웠습니다."},
+    {"id": "n5", "who": "narr",   "text": "그리고, 발표 당일."},
+    {"id": "t2", "who": "troll",  "text": "안녕하세요!"},
+    {"id": "t3", "who": "troll",  "text": "제 이름 넣었죠?", "rate": "+4%"},
+    {"id": "p1", "who": "prof",   "text": "음, 좋네요."},
+    {"id": "p2", "who": "prof",   "text": "그럼 이 부분은, 본인이 설명해 보세요."},
+    {"id": "t4", "who": "troll",  "text": "저요?", "rate": "-18%", "pitch": "+34Hz"},
+    {"id": "p3", "who": "prof",   "text": "에프."},
+    {"id": "n6", "who": "narr",   "text": "트롤 도감 일 번. 조별과제 잠수범."},
+    {"id": "n7", "who": "narr",   "text": "천적은, 교수님의 질문."},
+    {"id": "n8", "who": "narr",   "text": "여러분 조에도, 있었죠?"}
+  ]
+}

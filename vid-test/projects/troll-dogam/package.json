@@ -1,0 +1,12 @@
+{
+  "name": "troll-dogam",
+  "private": true,
+  "type": "module",
+  "description": "트롤 도감 — 스틱맨 쇼츠 시리즈",
+  "scripts": {
+    "ep01": "node engine/render.mjs ep01-jamsu ../../output/troll-01-jamsu.mp4"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}

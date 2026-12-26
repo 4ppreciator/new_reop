@@ -1,0 +1,38 @@
+{
+  "dur": 57.2,
+  "voice": { "n1": 0.15, "t1": 2.95, "l1": 5.2, "n2": 6.7, "l2": 10.2, "l3": 12.1, "l4": 13.1, "n3": 14.4, "l5": 17.75,
+    "n4": 20.1, "n5": 27.0, "t2": 29.4, "t3": 30.6, "p1": 34.6, "p2": 36.3, "t4": 39.65, "p3": 45.45, "n6": 49.1, "n7": 51.95, "n8": 54.4 },
+  "gain": { "p3": 2, "t4": 1 },
+  "music": [
+    { "id": "bgm-carefree", "in": 0.0, "from": 0.0,  "to": 8.35, "db": -15 },
+    { "id": "bgm-carefree", "in": 8.35, "from": 8.35, "to": 19.15, "db": -13, "lowpass": 520, "fadeOut": 0.04 },
+    { "id": "bgm-heartbreaking", "in": 0.0, "from": 19.5, "to": 26.6, "db": -4, "fadeIn": 0.3, "fadeOut": 0.7 },
+    { "id": "bgm-carefree", "in": 19.2, "from": 29.05, "to": 32.5, "db": -14, "tapeStop": 0.75 },
+    { "id": "bgm-carefree", "in": 0.0, "from": 48.95, "to": 57.2, "db": -14, "fadeOut": 0.9 }
+  ],
+  "sfx": [
+    ["ez-boings-bung-01", 1.62, -8], ["artisticdude-swishes-swish-7", 2.9, -8], ["ez-boings-bing-01-0", 3.0, -12],
+    ["kenney-interface-scratch-004", 4.55, -10], ["kenney-interface-pluck-002", 5.15, -10], ["kenney-interface-confirmation-001", 5.3, -14],
+    ["owlish-home-202-plastic-plastic-05", 7.25, -8], ["artisticdude-swishes-swish-8", 8.0, -5], ["rubberduck-water-40-splash-01", 8.32, -1], ["rubberduck-water-40-splash-08", 8.5, -8],
+    ["rubberduck-water-40-loop-bubbles-1", 9.2, -20], ["rubberduck-water-40-loop-bubbles-1", 13.6, -20], ["rubberduck-water-40-loop-bubbles-1", 16.0, -24],
+    ["kenney-interface-drop-002", 10.02, -12], ["rubberduck-water-40-splash-09", 11.55, -10], ["kenney-interface-drop-002", 11.92, -12], ["rubberduck-water-40-splash-10", 12.72, -14],
+    ["kenney-interface-drop-002", 12.9, -14], ["rubberduck-water-40-splash-09", 14.15, -10],
+    ["ez-boings-bing-02", 16.55, -10], ["rubberduck-water-40-bubble-02", 17.25, -1], ["kenney-interface-switch-002", 19.12, 0],
+    ["kenney-interface-open-003", 23.1, -8], ["kenney-interface-open-003", 23.95, -8], ["kenney-interface-open-003", 24.8, -8],
+    ["kenney-impact-impact-wood-heavy-001", 25.2, -4], ["kenney-interface-confirmation-004", 25.85, -8], ["isaiah-birds-birds-isaiah658-0", 26.1, -16, {"len": 2.9, "fade": 0.8}],
+    ["kenney-rpg-door-open-1", 29.0, -4], ["kenney-impact-impact-wood-heavy-003", 29.12, -3], ["rubberduck-general-100-2-sfx100v2-footstep-wet-01", 29.75, -5], ["rubberduck-general-100-2-sfx100v2-footstep-wet-02", 30.05, -5], ["rubberduck-general-100-2-sfx100v2-footstep-wet-03", 30.35, -5],
+    ["kenney-rpg-creak1", 32.35, -6, {"rate": 0.8}], ["kenney-rpg-creak2", 32.65, -7], ["kenney-rpg-creak3", 32.95, -6],
+    ["kenney-rpg-draw-knife1", 33.05, -8], ["kenney-impact-impact-plank-medium-000", 33.21, -8], ["kenney-impact-impact-plank-medium-001", 33.51, -8], ["kenney-impact-impact-plank-medium-002", 33.81, -7],
+    ["kenney-interface-tick-001", 36.35, -8], ["kenney-interface-select-003", 38.0, -10],
+    ["kenney-impact-impact-soft-heavy-001", 39.45, -2],
+    ["kenney-impact-impact-soft-heavy-002", 40.25, -2, {"rate": 0.6}],
+    ["kenney-impact-impact-wood-light-000", 40.45, -10, {"rate": 1.6}], ["kenney-impact-impact-wood-light-001", 41.45, -10, {"rate": 1.45}], ["kenney-impact-impact-wood-light-000", 42.45, -9, {"rate": 1.6}], ["kenney-impact-impact-wood-light-001", 43.45, -8, {"rate": 1.45}], ["kenney-impact-impact-wood-light-000", 44.45, -7, {"rate": 1.6}],
+    ["kenney-impact-impact-plank-medium-000", 41.66, -13], ["kenney-impact-impact-plank-medium-002", 41.86, -13], ["kenney-impact-impact-plank-medium-001", 42.66, -12], ["kenney-impact-impact-plank-medium-003", 42.9, -12], ["kenney-impact-impact-plank-medium-002", 43.66, -12], ["kenney-impact-impact-plank-medium-000", 43.82, -11], ["kenney-impact-impact-plank-medium-001", 43.98, -11], ["kenney-impact-impact-plank-medium-004", 44.66, -10], ["kenney-impact-impact-plank-medium-003", 44.78, -10], ["kenney-impact-impact-plank-medium-000", 44.9, -10], ["kenney-impact-impact-plank-medium-002", 45.02, -10],
+    ["kenney-impact-impact-punch-heavy-001", 45.93, 2], ["kenney-impact-impact-plate-heavy-000", 45.93, -4], ["kenney-impact-impact-bell-heavy-001", 45.96, -10],
+    ["kenney-rpg-book-flip2", 47.0, -6], ["kenney-rpg-book-flip3", 47.2, -6], ["kenney-rpg-book-flip2", 47.4, -6], ["kenney-impact-impact-punch-medium-001", 47.85, -2], ["kenney-impact-impact-metal-light-002", 48.5, -8, {"rate": 1.3}],
+    ["kenney-rpg-book-place1", 48.98, -3], ["kenney-interface-pluck-001", 50.3, -10], ["kenney-interface-pluck-002", 50.75, -10], ["kenney-interface-scratch-004", 52.9, -8], ["kenney-interface-pluck-001", 53.3, -10],
+    ["ez-boings-bung-01", 54.35, -10], ["rubberduck-water-40-splash-02", 56.45, -4], ["rubberduck-water-40-bubble-01", 56.75, -8]
+  ],
+  "typing": [[19.6, 20.05], [22.95, 25.0]],
+  "counter": [14.45, 16.05]
+}
