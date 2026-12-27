@@ -1,0 +1,12 @@
+탕 속의 한판 (16비트 배틀)
+
+캐릭터와 배경
+  솥꺼비, 욕조고래와 구경꾼 10종, 목욕탕 배경: 이 저장소에서 새로 그린 도트 그림 (tools/ → js/*.png)
+  전투 화면, 기술, 온도계 규칙도 이 영상을 위해 새로 만들었습니다. 다른 게임의 그림, 이름, 음악은 들어 있지 않습니다.
+움직임
+  전부 코드로 그렸습니다. Canvas 2D, Chromium + Playwright (렌더링)
+  스타일 안내(16-bit Pixel RPG)와 렌더링 도구: Lemo-Opuscar (코드 MIT), https://github.com/lemomo-ai/lemo-opuscar
+글꼴
+  갈무리11 (이민서), SIL Open Font License 1.1 (fonts/OFL-Galmuri.md)
+음악과 효과음
+  이 영상을 위해 새로 쓰고 합성했습니다 (audio/mix.py). 전투 144 BPM, 목욕 72 BPM. 외부 음원은 쓰지 않았습니다.
