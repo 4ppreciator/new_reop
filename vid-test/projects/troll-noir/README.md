@@ -37,6 +37,6 @@ npm run ep01        # 소리 합성 → 1080×1920 30fps 렌더 (약 2분, ffmpe
 
 ## 출처
 - 음악(기본판): `score.py`로 직접 합성. 외부 음원 없음
-- 음악(음악판): Heavenly jumpstyle (But it hits hard) feat. Eiden XII. 제작자가 유튜브 사용 권리를 가지고 있음 (2026-12-27 확인). 노래 파일은 저장소에 넣지 않는다
+- 음악(음악판): Heavenly jumpstyle (But it hits hard) feat. Eiden XII. 영상 제작자가 유튜브 사용 권리가 있다고 밝힘 (2026-12-27). 노래 파일은 저장소에 넣지 않는다
 - 효과음: Kenney, artisticdude, OwlishMedia, rubberduck (모두 CC0, 표기 의무 없음)
 - 글꼴: Pretendard (SIL OFL, `fonts/OFL-Pretendard.txt`)
