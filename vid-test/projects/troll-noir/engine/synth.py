@@ -46,13 +46,13 @@ class Lib:
         if rate != 1: x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
         if len_: x = x[: int(len_ * SR)]
         return edge(x, .001, max(fade, .004))
-def master(path, L, R, target=-14.0, ceil=.84):
+def master(path, L, R, target=-14.0, ceil=.84, eq="treble=g=7:f=3200:width_type=q:w=.6,"):
     raw = path + ".raw.wav"; pk = max(1, np.abs(L).max(), np.abs(R).max()) * 1.02
     with wave.open(raw, "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.stack([L, R], 1) / pk * 32700).astype("<i2").tobytes())
     m = lambda f, af="": float(json.loads((lambda j: j[j.rindex("{"):])(subprocess.run(["ffmpeg", "-hide_banner", "-i", f, "-af", af + "loudnorm=I=-14:TP=-1:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr))["input_i"])
     g = target - m(raw)
     for _ in range(4):                               # 리미터를 거친 뒤의 음량이 목표에 닿을 때까지
-        af = f"treble=g=7:f=3200:width_type=q:w=.6,volume={g:.2f}dB,alimiter=limit={ceil}:level=false:attack=3:release=90"; e = target - m(raw, af + ",")
+        af = f"{eq}volume={g:.2f}dB,alimiter=limit={ceil}:level=false:attack=3:release=90"; e = target - m(raw, af + ",")
         if abs(e) < .25: break
         g += e
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", af, "-ar", str(SR), path], check=True); os.remove(raw); print(f"{path}: {len(L) / SR:.1f}s, 게인 {g:.1f}dB")

@@ -5,6 +5,7 @@
 | 회차 | 제목 | 비유 | 완성본 |
 |---|---|---|---|
 | 01 | 조별과제 잠수범 | 과제 = 넷이 떠받치는 돌판, 잠수 = 바닥 밑으로 사라짐 | `../../output/troll-01-jamsu-v2.mp4` |
+| 01 음악판 | 조별과제 잠수범 (노래 하이라이트) | 같은 이야기를 노래 박자로 재구성, 드롭에서 셋이 F 돌판 위에서 춤춘다 | 노래 권리 때문에 저장소에 올리지 않음 |
 
 ## 레퍼런스 6편에서 가져온 규칙
 | 항목 | 레퍼런스 측정값 | 이 시리즈 |
@@ -24,11 +25,18 @@ npm run ep01        # 소리 합성 → 1080×1920 30fps 렌더 (약 2분, ffmpe
 ```
 정지 화면만 확인: `node engine/render.mjs ep01-jamsu --stills out.png 0.3 13.5 34.2`
 
+### 음악판
+노래 파일을 `ep01-jamsu-song/song.mp3`로 넣고 `npm run ep01-song`. 결과는 `../../output/local/`에 생긴다. 노래와 완성본은 git에서 제외된다.
+- 노래: 116.29 BPM. 쓰는 구간은 52.0~74.7초(빌드업+후렴), 54.0~58.1초(침묵 뒤 빌드업), 128.3초~끝(마지막 드롭)
+- `timing.json`이 박 번호를 원래 장면 시각에 잇고, 킥과 구르기 위치를 정한다. 화면과 소리가 같은 파일을 읽는다
+
 ## 구조
 - `engine/noir.js` 뼈대·자세·조명·글자, `engine/render.mjs` 렌더, `engine/synth.py` 악기와 믹싱 (모든 회차 공용)
 - `ep01-jamsu/scenes.js` 장면 연출, `ep01-jamsu/score.py` 음악과 효과음 배치
+- `ep01-jamsu-song/` 음악판: 원래 장면을 불러와 박자에 맞춰 재배열하고 드롭 장면만 새로 그린다
 
 ## 출처
-- 음악: `score.py`로 직접 합성. 외부 음원 없음
+- 음악(기본판): `score.py`로 직접 합성. 외부 음원 없음
+- 음악(음악판): 사용자가 준 노래. 사용 권리는 올리기 전에 따로 확인해야 한다
 - 효과음: Kenney, artisticdude, OwlishMedia, rubberduck (모두 CC0, 표기 의무 없음)
 - 글꼴: Pretendard (SIL OFL, `fonts/OFL-Pretendard.txt`)

@@ -1,3 +1,12 @@
-{ "name": "troll-noir", "private": true, "type": "module",
-  "scripts": { "ep01": "python3 ep01-jamsu/score.py && node engine/render.mjs ep01-jamsu ../../output/troll-01-jamsu-v2.mp4" },
-  "dependencies": { "@napi-rs/canvas": "^1.2.1" } }
+{
+  "name": "troll-noir",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ep01": "python3 ep01-jamsu/score.py && node engine/render.mjs ep01-jamsu ../../output/troll-01-jamsu-v2.mp4",
+    "ep01-song": "python3 ep01-jamsu-song/score.py ep01-jamsu-song/song.mp3 && mkdir -p ../../output/local && node engine/render.mjs ep01-jamsu-song ../../output/local/troll-01-jamsu-song.mp4"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}

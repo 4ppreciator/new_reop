@@ -4,6 +4,7 @@ import { W, H, C, E, P, act, tw, prog, hit, rnd, clamp, lerp, mix, mixp, pose, w
 export const DUR = 41.4;
 export const B = n => .3 + .6 * n;                       // 100 BPM, 첫 박 = 돌판이 떨어지는 순간
 const SX = [-330, -110, 110, 330], HOLD = 478, DOCK = 560, SW = 900, SH = 380;
+let M = null;                                            // 음악판이 넘겨주는 박자 정보 (없으면 원래대로)
 const T0 = 30, T5 = 35;                                  // 침묵 5초
 export const blur = t => (t < .5 || (t > 6.7 && t < 7.4) || (t > 19.6 && t < 20.2) || (t > 32.9 && t < 33.5) || (t > 35.3 && t < 35.9)) ? 5 : 1;
 
@@ -13,14 +14,14 @@ const cam = t => {
     y: tw(t, 1300, [[2.5, 1, 1345, e], [6.7, 1.3, 905, e], [14.2, 1.2, 1290, e], [22.9, 1.2, 1300, e], [25, 1.9, 1330, e], [27, .9, 1130, e], [29.2, .7, 1190, e], [29.92, 0, 1330], [30.3, 4.6, 1250, e], [35.0, .4, 1300, e], [36.15, .6, 1230, e]]),
     z: tw(t, 1, [[2.5, 1, 1.24, e], [6.7, 1.3, .84, e], [14.2, 1.2, .98, e], [19.0, 1.2, .93, e], [22.9, 1.2, .98, e], [25, 1.9, 1.08, e], [27, .9, .86, e], [29.2, .7, 1.12, e], [29.92, 0, 1.5], [30.3, 4.6, .66, e], [35.0, .4, .96, e], [36.15, .6, .65, e], [37.6, 3.6, .61, e]]) };
   const s = hit(t, .3, .5) * 26 + hit(t, 7.14, .45) * 22 + hit(t, 17.1, .3) * 9 + hit(t, 20.1, .45) * 18 + hit(t, 33.36, .35) * 16 + hit(t, 35.7, .8) * 44 + hit(t, 39.3, .5) * 16 + (t > T0 && t < T5 ? hit(t, T0 + Math.floor(t - T0), .2) * 5 : 0);
-  k.ox = Math.sin(t * 71) * s; k.oy = Math.cos(t * 83) * s; return k;
+  k.ox = Math.sin(t * 71) * s; k.oy = Math.cos(t * 83) * s; M?.cam(k); return k;
 };
 // ── 돌판 ──
 const slab = t => {
   const y = tw(t, 790, [[-.24, .54, HOLD, E.in], [.3, .1, 386, E.out], [.42, .85, 470, E.io], [6.9, .24, 402, E.in], [7.16, .1, 384, E.out], [7.5, .8, 432, E.io], [8.4, 5.6, 408, E.lin], [14.7, 1.6, 424, E.io], [17.05, .16, 386, E.in], [17.9, .7, 418, E.io], [18.95, .45, 372, E.io], [19.45, .65, DOCK + 26, E.in3], [20.1, .16, DOCK, E.out], [35.4, .3, 420, E.in], [35.7, .12, 318, E.out], [35.85, .5, 342, E.io], [36.6, 2.6, 300, E.lin], [39.3, 1.7, -560, E.in]]);
   const r = tw(t, .018, [[.3, .5, 0, E.spring], [6.9, .28, .088, E.in], [7.5, .8, .02, E.io], [17.05, .18, -.05, E.in], [17.95, .7, 0, E.io], [35.4, .3, -.03, E.in], [35.72, .5, .012, E.spring], [39.3, 1.5, -.13, E.io]]);
   const w = (t > .5 && t < 19.4) || (t > 35.8 && t < 39.3) ? 1 : 0, f = t > 35.8 ? 1.7 : t > 14 ? 1.5 : t > 7 ? 1 : .35;
-  return { y: y + w * f * (Math.sin(t * 9) * 1.3 + Math.sin(t * 31) * .9), r: r + w * f * Math.sin(t * 5.3) * .0016 };
+  return { y: y + (M ? M.lift : 0) + w * f * (Math.sin(t * 9) * 1.3 + Math.sin(t * 31) * .9), r: r + w * f * Math.sin(t * 5.3) * .0016 };
 };
 const under = (s, x) => [x, -s.y + Math.tan(s.r) * x];
 const carry = (s, x, t, i, extra = 0) => { const h = -under(s, x)[1], c = clamp((486 - h) / 118 + extra), q = Math.sin(t * 27 + i * 2) * c * 1.6; const p = mixp(P.hold, P.buckle, c); p.lean += q; p.head += q; return p; };
@@ -91,6 +92,7 @@ const troll = (t, s) => {
   if (t < 22.2) {              // 물속: 느긋하게 떠 있음
     const bob = Math.sin(t * 1.7) * 9, a = prog(t, 7.2, 8.3, E.out), look = prog(t, 12.9, 13.2) * (1 - prog(t, 14.05, 14.4)), tap = hit(t, 13.5, .22), nap = prog(t, 14.2, 15);
     let p = mixp(P.leap, pose({ lean: -64, head: 26, ns: 52, ne: 78, fs: 208, fe: -96, nh: 74, nk: 34, fh: 104, fk: 74 }), a); p = mixp(p, pose({ lean: -54, head: 40, ns: 96 + tap * 12, ne: 20 - tap * 8, fs: 208, fe: -96, nh: 74, nk: 30, fh: 100, fk: 78 }), look); p = mixp(p, pose({ lean: -72, head: 4, ns: -30, ne: 30, fs: 208, fe: -96, nh: 78, nk: 22, fh: 100, fk: 60 }), nap);
+    if (M) { p.head += M.p * 15; p.nk += M.p * 16; }    // 물속에서 혼자 박자를 탄다
     p.nh += Math.sin(t * 2.1) * 5; p.fh += Math.sin(t * 2.1 + 1.4) * 6; return { free: true, x: lerp(398, 214, prog(t, 7.2, 9.4, E.out)), y: lerp(40, 300, prog(t, 7.0, 8.6, E.out)) + bob, p, dir: tw(t, -1, [[14.1, .3, 1]]), maskUp: 0, phone: (1 - look) * a * (1 - nap) };
   }
   if (t < 29.92) {             // 상쾌하게 등장
@@ -112,7 +114,7 @@ const troll = (t, s) => {
 const CROWD = []; for (let r = 0; r < 9; r++) { const s = .92 * .86 ** r, y = -175 - r * 118 * (.96 ** r), n = 7 + r * 2; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 236 * s * (1 + r * .04) + (rnd(r * 31 + i) - .5) * 34 + (r % 2 ? 60 * s : 0); CROWD.push({ x, y, s, r, w: 1 + Math.floor(rnd(r * 7.7 + i * 3.1) * 3.2 + r * .22), d: rnd(r + i * 1.7) * .6 }); } } CROWD.reverse();
 function crowd(c, t) {
   if (t < T0 - .1) return; const vis = prog(t, 30.4, 34.6) * .9 + hit(t, 35.7, .7) * .6, end = prog(t, 39.8, 40.9);
-  for (const q of CROWD) { const o = T0 + clamp(q.w, 1, 4) + q.d * .9, k = prog(t, o, o + .12) * (1 - prog(t, 39.7 + q.d * 1.6, 39.85 + q.d * 1.6)), lum = vis * (1 - q.r * .07) * (1 - end); if (lum > .02) { const b = mix('#07080B', '#3A3D49', lum); c.fillStyle = '#050609'; c.beginPath(); c.arc(q.x, q.y, 53 * q.s, 0, 7); c.roundRect(q.x - 45 * q.s, q.y + 48 * q.s, 90 * q.s, 330, 34 * q.s); c.fill(); c.fillStyle = b; c.beginPath(); c.arc(q.x, q.y, 46 * q.s, 0, 7); c.roundRect(q.x - 38 * q.s, q.y + 55 * q.s, 76 * q.s, 330, 30 * q.s); c.fill(); }
+  for (const q0 of CROWD) { const q = M ? { ...q0, y: q0.y - M.hop(q0) } : q0, o = T0 + clamp(q.w, 1, 4) + q.d * .9, k = prog(t, o, o + .12) * (1 - prog(t, 39.7 + q.d * 1.6, 39.85 + q.d * 1.6)), lum = vis * (1 - q.r * .07) * (1 - end); if (lum > .02) { const b = mix('#07080B', '#3A3D49', lum); c.fillStyle = '#050609'; c.beginPath(); c.arc(q.x, q.y, 53 * q.s, 0, 7); c.roundRect(q.x - 45 * q.s, q.y + 48 * q.s, 90 * q.s, 330, 34 * q.s); c.fill(); c.fillStyle = b; c.beginPath(); c.arc(q.x, q.y, 46 * q.s, 0, 7); c.roundRect(q.x - 38 * q.s, q.y + 55 * q.s, 76 * q.s, 330, 30 * q.s); c.fill(); }
     if (k > .01) { const bl = Math.sin(t * .9 + q.d * 40) > .985 ? .1 : 1; eyes(c, q.x - Math.sign(q.x) * 10 * q.s, q.y, q.x < 0 ? 1 : -1, k * bl, q.s * (1 + .5 * hit(t, 35.7, .5)), .9); } }
 }
 function needles(c, t, tr) {     // 시선이 붉은 바늘이 되어 꽂힌다
@@ -124,7 +126,8 @@ function needles(c, t, tr) {     // 시선이 붉은 바늘이 되어 꽂힌다
 }
 const ink = createCanvas(W, H), ic = ink.getContext('2d');
 
-export function draw(c, t) {
+export function draw(c, t, music = null) {
+  M = music;
   const K = cam(t), s = slab(t), sy = K.y + K.oy, X = x => 540 + (x - K.x) * K.z + K.ox, Y = y => sy + y * K.z, world = g => g.setTransform(K.z, 0, 0, K.z, 540 - K.x * K.z + K.ox, sy), scr = g => g.setTransform(1, 0, 0, 1, 0, 0);
   const alone = t >= 29.92, night = tw(t, 0, [[14.5, .6, 1], [15.9, .5, .25], [16.6, .5, 1], [18.3, .5, .25], [18.8, .4, .8], [20.1, .15, 0]]), wet = tw(t, 0, [[6.75, .15, 1], [22.9, .8, 0], [39.25, .1, 1]]), lit = prog(t, 20.1, 20.25) * (1 - prog(t, 29.82, 29.95)), blackout = prog(t, 29.82, 29.92) * (1 - prog(t, 30.02, 30.06));
   // 배경: 창문과 안개
@@ -136,7 +139,7 @@ export function draw(c, t) {
   world(c); crowd(c, t);
   // 조명
   scr(c); const spot = alone ? prog(t, 30.03, 30.07) * (1 - prog(t, 39.6, 40.8)) : (1 - night * .75) * (1 - lit * .5) * .72; const tr = troll(t, s), sx = alone ? X(tr.x * .5) : X(t < 7 ? 60 : 0);
-  cone(c, sx, -60, sy + 6, (alone ? 235 : 600) * K.z, spot * (alone ? .5 : .24), alone ? 'narrow' : 'wide'); 
+  cone(c, sx, -60, sy + 6, (alone ? 235 : 600) * K.z, spot * (alone ? .5 : .24), alone ? 'narrow' : 'wide'); M?.light(c, sy, K);
   // 바닥
   const fg = c.createLinearGradient(0, sy, 0, H); const dry = ['#0E1015', '#050608'], sea = ['#122036', '#04070D']; fg.addColorStop(0, mix(dry[0], sea[0], wet)); fg.addColorStop(1, mix(dry[1], sea[1], wet)); c.fillStyle = fg; c.fillRect(0, sy, W, H - sy + 2);
   c.save(); c.beginPath(); c.rect(0, sy, W, H); c.clip(); glow(c, alone ? 'warm' : 'white', sx, sy, (alone ? 300 : 620) * K.z, (alone ? 62 : 96) * K.z, spot * .5 * (1 - wet * .6)); if (lit) glow(c, 'warm', X(0), sy, 720 * K.z, 210 * K.z, .34 * lit);
@@ -146,7 +149,7 @@ export function draw(c, t) {
   // 인물 층 (물 위)
   scr(ic); ic.clearRect(0, 0, W, H); world(ic); ic.save(); ic.beginPath(); ic.rect(-4000, -4000, 8000, 4000 + (tr.sink || t > 39.25 || tr.y > 1 ? 0 : 60)); ic.clip();
   const T3 = trio(t, s); let hd = null; const tf = () => { hd = figure(ic, { x: tr.x, y: tr.y, p: tr.p, dir: tr.dir, mask: true, maskUp: tr.maskUp, halo: C.red, haloA: alone ? .8 : .7, free: tr.free, gn: tr.hold && under(s, tr.x + 36 * (tr.dir < 0 ? -1 : 1)), gf: tr.hold && under(s, tr.x - 34 * (tr.dir < 0 ? -1 : 1)) }); };
-  if (alone) { drawSlab(ic, s, t); if (t > 36.2) aplus(ic, t); tf(); }
+  if (alone) { drawSlab(ic, s, t); if (M) M.top(ic, s, badge); else if (t > 36.2) aplus(ic, t); tf(); }
   else { drawSlab(ic, s, t); if (!tr.free) tf(); T3.forEach(q => figure(ic, { ...q, y: 0, eyes: q.eyes })); }
   ic.restore();
   // 바닥에 비친 모습
@@ -158,7 +161,7 @@ export function draw(c, t) {
     messages(c, t); bubbles(c, t, tr, hd); c.restore(); }
   // 수면
   ripples(c, t); scr(c); c.save(); c.globalAlpha = lerp(.34, .75, wet); c.strokeStyle = wet > .5 ? '#BFD6F5' : '#8D919C'; c.lineWidth = lerp(2, 4, wet); c.beginPath(); for (let x = 0; x <= W; x += 12) c.lineTo(x, sy + Math.sin(x * .018 + t * 2.6) * 3.4 * wet + Math.sin(x * .041 - t * 3.3) * 1.8 * wet); c.stroke(); c.restore();
-  world(c); splash(c, t); dust(c, t); if (alone && hd) needles(c, t, hd);
+  world(c); splash(c, t); dust(c, t); M?.fx(c, s); if (alone && hd) needles(c, t, hd);
   if (tr.wet) for (let i = 0; i < 9; i++) { const u = ((t * 1.5 + rnd(i)) % 1); if (t > 22.6 && t < 27) { c.globalAlpha = (1 - u) * .8 * (1 - prog(t, 25, 27)); c.fillStyle = '#BFD6F5'; c.beginPath(); c.ellipse(tr.x + (rnd(i + 5) - .5) * 130, tr.y - 380 * rnd(i + 8) + u * u * 260, 4, 7, 0, 0, 7); c.fill(); } } c.globalAlpha = 1;
   // 대사
   const sp = (a, b, str, x, y, tail, size = 50) => { if (t > a && t < b) pill(c, str, x, y, { k: prog(t, a, a + .16, E.back) * 1, a: 1 - prog(t, b - .15, b), tail, size }); };
@@ -179,8 +182,9 @@ export function draw(c, t) {
   if (t > 40.9) { c.globalAlpha = prog(t, 40.95, 41.35); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
 }
 function aplus(c, t) {          // 짐을 나눠 든 셋은 A+
-  const go = clamp((t - 37.9) / 2.2); [-764, -640, -516].forEach((x, i) => { const a = prog(t, 36.25, 36.6) * (1 - prog(t, 39.2, 40)), k = prog(t, 36.6 + i * .3, 36.78 + i * .3, E.back), xx = x - go * 420, p = go > 0 ? walk(t * 8.4 + i, 24, 4) : { ...P.stand, head: 4 + 10 * hit(t, 36.65 + i * .3, .3) }; c.save(); c.globalAlpha = a; figure(c, { x: xx, y: 0, p, dir: go > 0 ? tw(t, 1, [[37.8, .12, -1]]) : 1 }); if (k > 0) { glow(c, 'white', xx, -548, 130, 110, .5 * k); c.translate(xx, -548); c.scale(k, k); c.fillStyle = C.line; c.beginPath(); c.roundRect(-58, -46, 116, 92, 18); c.fill(); c.fillStyle = C.white; c.beginPath(); c.roundRect(-51, -39, 102, 78, 13); c.fill(); text(c, 'A+', 0, 3, 60, { f: 'P9', col: '#14161B' }); } c.restore(); });
+  const go = clamp((t - 37.9) / 2.2); [-764, -640, -516].forEach((x, i) => { const a = prog(t, 36.25, 36.6) * (1 - prog(t, 39.2, 40)), k = prog(t, 36.6 + i * .3, 36.78 + i * .3, E.back), xx = x - go * 420, p = go > 0 ? walk(t * 8.4 + i, 24, 4) : { ...P.stand, head: 4 + 10 * hit(t, 36.65 + i * .3, .3) }; c.save(); c.globalAlpha = a; figure(c, { x: xx, y: 0, p, dir: go > 0 ? tw(t, 1, [[37.8, .12, -1]]) : 1 }); if (k > 0) { glow(c, 'white', xx, -548, 130, 110, .5 * k); badge(c, xx, -548, k); } c.restore(); });
 }
+const badge = (c, x, y, k) => { c.translate(x, y); c.scale(k, k); c.fillStyle = C.line; c.beginPath(); c.roundRect(-58, -46, 116, 92, 18); c.fill(); c.fillStyle = C.white; c.beginPath(); c.roundRect(-51, -39, 102, 78, 13); c.fill(); text(c, 'A+', 0, 3, 60, { f: 'P9', col: '#14161B' }); };
 const MSG = [['자료 어디까지 됐어요?', 8.7, 566, -120, -.06], ['저기요…?', 10.5, 452, -190, .07], ['살아 계세요?', 12.0, 168, -42, 0]];
 function messages(c, t) { for (const [i, [str, a, y1, x1, r]] of MSG.entries()) { if (t < a + .5 || t > 23) continue; const k = clamp((t - a - .5) / (i === 2 ? 1.0 : 3.1)), out = i === 2 ? prog(t, 14.05, 15.3, E.in) : 0; pill(c, str, lerp(40, x1, E.io(k)) - out * 150 + Math.sin(k * 8) * 24 * (1 - k), lerp(-10, y1, i === 2 ? E.out(k) : lerp(k, E.out(k), .5)) + Math.sin(t * 1.6 + i) * 5 + out * 330, { size: 56, rot: Math.sin(k * 7) * .1 * (1 - k) + r * k + out * .3, one: i === 2 ? 1 - prog(t, 13.52, 13.64) : 1, a: lerp(1, .32, prog(t, 14.4, 15.4)) * (1 - prog(t, 21.6, 22.4)) }); } }
 function bubbles(c, t, tr, hd) { c.strokeStyle = 'rgba(205,225,250,.7)'; const go = t > 39.3; for (let i = 0; i < (go ? 46 : t > 14.6 && t < 22 ? 0 : 12); i++) { const per = go ? 1.5 : 2.6, u = ((t / per + rnd(i)) % 1), bx = go ? (rnd(i + 3) - .5) * 860 : (hd ? hd.head[0] : tr.x) + Math.sin(u * 9 + i) * 16, by = go ? 620 * (1 - u) * rnd(i + 4) + 10 : lerp((hd ? hd.head[1] : tr.y) - 50, 6, u); if (go ? t < 39.5 + rnd(i) * .5 : t < 7.3 || by < 0) continue; c.globalAlpha = Math.sin(u * Math.PI) * .8 * (go ? 1 - prog(t, 40.6, 41.2) : 1); c.lineWidth = 3; c.beginPath(); c.arc(bx, by, 3 + rnd(i + 7) * 9 + u * 4, 0, 7); c.stroke(); } if (!go && t < 7.75 && t > 6.9) for (let i = 0; i < 40; i++) { const u = clamp((t - 6.92 - rnd(i) * .2) / .6); if (u <= 0 || u >= 1) continue; c.globalAlpha = (1 - u) * .8; c.beginPath(); c.arc(398 + (rnd(i + 1) - .5) * 190 * (.4 + u), 20 + rnd(i + 2) * 330 * E.out(u), 3 + rnd(i + 3) * 12, 0, 7); c.stroke(); } c.globalAlpha = 1;

@@ -2,3 +2,4 @@
 models/
 tmp/
 node_modules/
+output/local/
