@@ -6,9 +6,7 @@ get() { [ -s "$1" ] || curl -sSfL -m 180 -o "$1" "$2"; }
 for w in Black Bold Medium Thin; do get "Pretendard-$w.otf" "$P/Pretendard-$w.otf"; done
 get NotoSansSC-VF.ttf "$G/notosanssc/NotoSansSC%5Bwght%5D.ttf"
 get EastSeaDokdo-Regular.ttf "$G/eastseadokdo/EastSeaDokdo-Regular.ttf"
-get NanumBrushScript-Regular.ttf "$G/nanumbrushscript/NanumBrushScript-Regular.ttf"
-get YeonSung-Regular.ttf "$G/yeonsung/YeonSung-Regular.ttf"
-get SongMyung-Regular.ttf "$G/songmyung/SongMyung-Regular.ttf"
+get MaShanZheng-Regular.ttf "$G/mashanzheng/MaShanZheng-Regular.ttf"
 python - <<'PY'
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer

@@ -20,7 +20,8 @@ if "--song" in sys.argv:
 rows = []
 for s in sorted(set(S.KICK + S.CLAP + S.TICK[:7])):
     T = S.sec(s) + delta; f = S.fr(s); lo, hi = max(1, f - 5), min(len(D) - 2, f + 5); J = D[lo:hi + 1] - D[lo + 1:hi + 2]; k = lo + int(np.argmax(J)); base = np.median(D[lo:hi + 1])
-    if D[k] > max(.8, base * 1.8) and J.max() > .5: rows.append((s, T, pts[k], (pts[k] - T) * 1000, float(D[k]), s in S.KICK or s in S.TICK))
+    if J.max() > .5 and (D[k] > max(.8, base * 1.8) or D[k] > 3 and D[k + 1] < .45 * D[k]):     # 번쩍 바뀌었거나, 크게 움직이다 딱 멈췄거나
+        rows.append((s, T, pts[k], (pts[k] - T) * 1000, float(D[k]), s in S.KICK or s in S.TICK))
 d = np.array([r[3] for r in rows]); kd = np.array([r[3] for r in rows if r[5]])
 print(f"{Path(src).name}: 영상 {len(I)}프레임 {pts[-1]+1/60:.3f}초, 소리 {len(a)/SR:.3f}초")
 for nm, x in (("박·킥", kd), ("박·킥·클랩 전체", d)):
