@@ -1,6 +1,6 @@
 """먹: 화선지 위의 큰 붓. 획은 빨라지며 내리꽂혀 박자에 딱 멈추고, 그 순간 먹이 튄다. 주홍은 선생님의 붉은 붓 하나뿐."""
 from inklib import *
-from score import fr, at, arrive, decay, pulse, last, lerp, clamp, KICK, CLAP, TICK, FPS
+from score import fr, at, arrive, decay, pulse, last, clap, lerp, clamp, KICK, CLAP, TICK, FPS
 MG = 60; PH_, PW_ = H + 2 * MG, W + 2 * MG
 PAPER = np.clip(paper_tex(PH_, PW_), 0, 255).astype(np.uint8); SP = np.ascontiguousarray(SPECK[:PH_, :PW_])
 RED, INKC = np.array([38, 42, 186], np.float32), np.array([21, 20, 22], np.float32)
@@ -27,7 +27,7 @@ def m_jian():
 def m_race():
     d = {f"f{i}": m for i, m in enumerate(strokes("車", 34, 206, 700, seed=3))}; d.update({f"j{i}": m for i, m in enumerate(strokes("车", 40, 1046, 690, seed=4, bold=.026))})
     for y, a, b, n, p in ((0, "한국", "수레 차", 7, "m"), (840, "중국", "차", 4, "n")): d[p + "a"] = merge([(writing(a, 762, y + 256, 158), 1.), (writing(b, 764, y + 372, 112), .85)]); d.update({f"{p}{i}": writing(str(i), 742, y + 664, 480, seed=i, bold=.010) for i in range(1, n + 1)}); d[p + "u"] = writing("획", 944, y + 676, 158)
-    d["me"], d["ne"] = writing("끝", 770, 896, 190), writing("끝!", 770, 896 + 844, 190); d["ring"] = ring(392, 1408, 344, 346, 20, -120, 400, .75, 5, -.06); d["sp"] = splash(420, 1420, 90, 560, 22, 81); return d
+    d["me"], d["ne"] = writing("끝", 770, 896, 190), writing("끝!", 770, 896 + 844, 190); d["ring"] = ring(392, 1408, 326, 338, 20, -120, 400, .75, 5, -.06); d["sp"] = splash(392, 1408, 90, 600, 20, 81, hole=.5, keep=[(735, 200, 1080, 1800)]); return d
 def letters(x, y, k, seed=0, dry=.55):
     """붓으로 쓴 c h e. (x, y) = 왼쪽 아래 기준선, k = 배율"""
     P = lambda q: [(x + a * k, y + b * k) for a, b in q]; w = lambda *v: [q * k for q in v]; c = ribbon(P([(272, -300), (206, -372), (110, -340), (44, -200), (92, -58), (190, -22), (292, -92)]), w(40, 50, 54, 56, 54, 46, 20), dry, seed + 1); h1 = ribbon(P([(382, -640), (388, -420), (384, -200), (386, -12)]), w(46, 56, 54, 50, 42), dry, seed + 2); h2 = ribbon(P([(396, -210), (450, -330), (540, -368), (606, -300), (616, -160), (622, -14)]), w(30, 42, 52, 54, 52, 46, 26), dry, seed + 3)
@@ -38,8 +38,8 @@ def m_che():
     for i, (x, y) in enumerate(((300, 1040), (650, 1120), (1000, 1040))): d[f"p{i}"] = splash(x, y, 34, 240, 18, 90 + i, ang=.6, spread=1.6)
     d["pm"] = splash(950, 646, 26, 220, 14, 95, ang=0, spread=1.1); return d
 def m_chu():
-    d = {"a1": writing("'체' 말고 ", 56, C1 + 20, CS)}; d["a2"] = writing("'처'", 56 + bwidth("'체' 말고 ", CS), C1 + 20, CS); d["x"] = writing("체", 356, 976, 820, "c", 1, bold=.012); d["o"] = writing("처", 740, 1676, 940, "c", 2, bold=.014)
-    d["x1"], d["x2"] = ribbon([(84, 520), (340, 760), (628, 1066)], [20, 30, 30, 22, 10], .7, 31), ribbon([(622, 500), (372, 752), (76, 1080)], [20, 30, 30, 22, 10], .7, 32); d["ring"] = ring(738, 1498, 304, 326, 22, -130, 398, .75, 7, .05); d["px"] = splash(356, 800, 90, 560, 21, 35, hole=.45, keep=[(40, 150, 800, 400)]); d["p"], d["q"] = splash(350, 790, 60, 420, 18, 33), splash(740, 1498, 120, 640, 24, 34); return d
+    d = {"a1": writing("'체' 말고 ", 56, C1 + 20, CS)}; d["a2"] = writing("'처'", 56 + bwidth("'체' 말고 ", CS), C1 + 20, CS); d["x"] = writing("체", 356, 976, 820, "c", 1, bold=.012); d["o"] = writing("처", 708, 1676, 940, "c", 2, bold=.014)
+    d["x1"], d["x2"] = ribbon([(84, 520), (340, 760), (628, 1066)], [20, 30, 30, 22, 10], .7, 31), ribbon([(622, 500), (372, 752), (76, 1080)], [20, 30, 30, 22, 10], .7, 32); d["ring"] = ring(706, 1498, 304, 326, 22, -130, 398, .75, 7, .05); d["px"] = splash(356, 800, 90, 560, 21, 35, hole=.45, keep=[(40, 150, 800, 400)]); d["p"], d["q"] = splash(350, 790, 60, 420, 18, 33, keep=[(40, 150, 800, 400)]), splash(708, 1498, 120, 700, 23, 34, hole=.46, keep=[(40, 480, 690, 1110)]); return d
 TONE = [([(0, 0), (1, 0)], "车", "차", .30), ([(0, .85), (.3, .75), (1, 0)], "", "글자 없음", .32), ([(0, .45), (.32, 1), (.55, .92), (1, .10)], "扯", "당기다", .42), ([(0, 0), (1, 1)], "撤", "거두다", .25)]
 def curve(pts, x, y, w, h): q = [(x + a * w, y + b * h) for a, b in pts]; return q if len(q) > 2 else [q[0], ((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2), q[1]]
 def m_tone():
@@ -47,7 +47,7 @@ def m_tone():
     for i, (p, z, m, _) in enumerate(TONE):
         y = 466 + i * 332; c = curve(p, 306, y + 66, 372, 168); d[f"n{i}"] = merge([(writing(str(i + 1), 56, y + 244, 340, seed=i, bold=.008), 1.), (writing("성", 62 + bwidth(str(i + 1), 340), y + 242, 124), 1.)]); d[f"t{i}"] = ribbon(c, [19, 24, 22, 19, 11], .55, 50 + i); d[f"w{i}"] = ridge(c, y + 326, .50 if i else .34, 60 + i)
         d[f"z{i}"] = merge([(writing(z, 716, y + 192, 270), 1.), (writing(m, 724, y + 300, 132), 1.)]) if z else writing(m, 722, y + 204, 124, tone=.8)
-        d[f"p{i}"] = splash(c[-1][0], c[-1][1], 18, 110, 11, 280 + i, ang=[0, -.6, -.6, .5][i], spread=1.2)
+        d[f"p{i}"] = splash(c[-1][0], c[-1][1], 18, 110, 11, 280 + i, ang=[0, -.6, -.6, .5][i], spread=1.2, keep=[(700, y - 20, 1070, y + 330)])
     d["sun"] = solid(skia.Path().addCircle(590, 466 + 66 - 62, 42), 3, .1, .05, 1.5); return d
 def m_flat():
     d = {"a1": writing("1성", 34, 520, 620, bold=.008), "a2": writing("높고 평평하게", 56, 1738, 250, bold=.006), "ln": ribbon([(190, 748), (440, 744), (760, 752), (1190, 746)], [40, 46, 46, 42, 40, 38], .72, 41, .12, 5.), "sun": solid(skia.Path().addCircle(856, 592, 112), 5, .15, .06, 2.), "m5": writing("5", 64, 786, 190)}
@@ -96,7 +96,7 @@ def m_word():
     return d
 WG, LXX = 184, 744
 def m_train():
-    d = {"a": merge([(writing("중국어로", 56, C1, CS), 1.), (writing("기차는", 56, C2, CS), 1.)]), "z1": merge([(m, 1.) for m in strokes("火", 24, 566, 540, seed=14, bold=.030, dry=.5)]), "z2": merge([(m, 1.) for m in strokes("车", 520, 566, 540, seed=15, bold=.030, dry=.5)]), "p1": splash(290, 860, 90, 520, 21, 220), "p2": splash(800, 860, 90, 520, 21, 221), "p0": splash(760, 1610, 90, 640, 20, 224, ang=-2.75, spread=1.0, hole=.12), "rail": ribbon([(-90, 1668), (540, 1664), (1170, 1670)], [9, 12, 11, 9], .6, 222, .06, 2.), "t": pic(TRAIN, LXX, 1652, 300, 223, .3)}
+    d = {"a": merge([(writing("중국어로", 56, C1, CS), 1.), (writing("기차는", 56, C2, CS), 1.)]), "z1": merge([(m, 1.) for m in strokes("火", 24, 566, 540, seed=14, bold=.030, dry=.5)]), "z2": merge([(m, 1.) for m in strokes("车", 520, 566, 540, seed=15, bold=.030, dry=.5)]), "p1": splash(290, 860, 90, 560, 19, 220, hole=.46, keep=[(540, 560, 1080, 1120)]), "p2": splash(800, 860, 90, 560, 19, 221, hole=.46, keep=[(20, 560, 560, 1120)]), "p0": splash(760, 1610, 90, 640, 20, 224, ang=-2.75, spread=1.0, hole=.12), "rail": ribbon([(-90, 1668), (540, 1664), (1170, 1670)], [9, 12, 11, 9], .6, 222, .06, 2.), "t": pic(TRAIN, LXX, 1652, 300, 223, .3)}
     for i in range(1, 5):
         x = LXX - i * WG; P = skia.Path(); P.addRect(skia.Rect(x + 4, 1494, x + 168, 1616)); P.addRect(skia.Rect(x + 160, 1592, x + 190, 1602)); q = skia.Path(); [q.addRect(skia.Rect(x + 22 + 48 * j, 1518, x + 52 + 48 * j, 1560)) for j in range(3)]; P = skia.Op(P, q, skia.PathOp.kDifference_PathOp); [P.addCircle(x + c, 1630, 24) for c in (42, 130)]; d[f"g{i}"] = solid(P, 230 + i, .3, .08, 1.6); d[f"m{i}"] = bloom(LXX + 40 - 150 * (i - 1), 1330 - 46 * (i - 1), 84 + 34 * i, 240 + i, .50)
     return d
@@ -209,7 +209,7 @@ def p_final(f):                                                     # 192 …
 SC = [(-36, "fan", p_fan), (0, "jian", p_jian), (16, "race", p_race), (32, "che", p_che), (48, "chu", p_chu), (64, "tone", p_tone), (80, "flat", p_flat), (96, "cart", p_cart), (128, "combo", p_combo), (160, "word", p_word), (176, "train", p_train), (192, "final", p_final)]
 # 장면 바꾸기: (칸, 프레임 수, 방식, 방향) wipe = 큰 붓이 쓸고 지나감, whip = 두루마리를 확 당김
 TR = {16: (9, "wipe", 0), 32: (10, "whip", (1, 0)), 48: (9, "wipe", 1), 64: (10, "whip", (0, 1)), 80: (9, "wipe", 0), 96: (10, "whip", (0, -1)), 128: (9, "wipe", 2), 160: (10, "whip", (1, 0)), 176: (9, "wipe", 3)}
-CAMK = {"fan": [(-36, 1, 0, 0, 1, 0)] + [(s, 6, -3 * i, 0, 1 + .008 * i, .5 * (-1) ** i) for i, s in enumerate(TICK[1:7], 1)] + [(-4, 8, 0, 20, 1.10, 0)], "jian": [(0, 1, -10, -170, 1.92, -4.5), (3, 6, -30, -150, 1.74, 3.2), (4, 5, -70, -90, 1.52, 2.4), (6, 6, -40, -60, 1.44, -3.0), (8, 7, 0, 30, 1.10, -1.6), (11, 6, 0, 20, 1.13, 1.6), (12, 5, 0, 0, 1, 0)], "race": [(16, 1, 0, 0, 1, 0), (22, 6, -10, 60, 1.05, .8), (28, 6, 0, 0, 1, 0)],
+CAMK = {"fan": [(-36, 1, 0, 0, 1, 0)] + [(s, 6, -3 * i, 0, 1 + .008 * i, .5 * (-1) ** i) for i, s in enumerate(TICK[1:7], 1)] + [(-4, 8, 0, 20, 1.10, 0)], "jian": [(0, 1, -10, -170, 1.92, -4.5), (3, 6, -30, -150, 1.74, 3.2), (4, 5, -70, -90, 1.52, 2.4), (6, 6, -40, -60, 1.44, -3.0), (8, 7, 0, 30, 1.10, -1.6), (11, 6, 0, 20, 1.13, 1.6), (12, 5, 0, 0, 1, 0)], "race": [(16, 1, 0, 0, 1, 0), (22, 6, 8, 60, 1.04, .8), (28, 6, 0, 0, 1, 0)],
         "che": [(32, 1, 0, 0, 1, 0), (40, 7, 0, 10, 1.03, 1.0), (42, 5, 0, 30, 1.02, -.8), (44, 5, 0, 56, 1.02, .6), (46, 5, 0, 76, 1.02, 0)], "chu": [(48, 1, 0, 0, 1, 0), (51, 5, -16, -50, 1.05, -1.6), (58, 8, 0, 40, 1.02, .8)], "tone": [(64, 1, 0, 0, 1, 0)], "flat": [(80, 1, 0, 0, 1, 0)], "cart": [(96, 1, 0, 0, 1, 0), (112, 6, 0, 20, 1.05, 0), (118, 6, 0, 0, 1, 0)], "combo": [(128, 1, 0, 0, 1, 0)], "word": [(160, 1, 0, 0, 1, 0)], "train": [(176, 1, 0, 0, 1, 0), (182, 6, 10, -20, 1.04, 0), (188, 5, 0, 0, 1, 0)], "final": [(192, 1, 0, 20, 1.22, -1.5), (196, 10, 0, 0, 1, 0)]}
 def cam(n, f):
     v = np.array(CAMK[n][0][2:], float)
@@ -223,9 +223,9 @@ def punch(f):                                                       # 킥마다 
 _q4 = np.zeros((PH_, PW_, 4), np.float32); _q4[:, :, 3] = SP
 def view(n, fn, f, out, f_cam=None):
     K[:] = 0; R[:] = 0; INV[:] = 0; HUD.clear(); fn(f); dx, dy, z, r = cam(n, f if f_cam is None else f_cam); k, sg = punch(f); over = clamp((f - fr(-4)) / (fr(0) - fr(-4))) if f < fr(0) else 0; j = np.random.default_rng(f).uniform(-1, 1, 2) * 9 * over
-    z *= 1 + .030 * k; a = math.radians(r + .5 * sg * k); co, si = math.cos(a), math.sin(a); cx, cy = 540 + dx + j[0] + MG, 960 + dy + 9 * k + j[1] + MG; z = max(z, 1.0); A = np.array([[z * co, z * si, W / 2 - z * (co * cx + si * cy)], [-z * si, z * co, H / 2 - z * (-si * cx + co * cy)]])
+    q, sq = clap(f); z *= 1 + .030 * k + .012 * q; a = math.radians(r + .5 * sg * k + .55 * sq * q); co, si = math.cos(a), math.sin(a); cx, cy = 540 + dx + j[0] + 20 * sq * q + MG, 960 + dy + 9 * k + j[1] + MG; z = max(z, 1.0); A = np.array([[z * co, z * si, W / 2 - z * (co * cx + si * cy)], [-z * si, z * co, H / 2 - z * (-si * cx + co * cy)]])
     _q4[:, :, 0] = K; _q4[:, :, 1] = R; _q4[:, :, 2] = INV; Q = cv2.warpAffine(_q4, A, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); hud(Q, int(-7 * k))
-    P = cv2.warpAffine(PAPER, A, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); press(Q, P, RED, INKC, np.float32(1.), out); return out
+    P = cv2.warpAffine(PAPER, A, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); press(Q, P, RED, INKC, np.float32(1 + .07 * q), out); return out
 def _front(d):                                                      # 큰 붓이 지나가는 순서 지도: 앞머리가 갈래갈래 갈라진다
     y, x = np.mgrid[0:H, 0:W]; u, v, n = ((x, y, W), (y, x, H), (W - 1 - x, y, W), (H - 1 - y, x, H))[d]; q = STREAK[(v // 3 * 2 + v % 3) % 1024, (u // 2 + 300 * d) % 2048]; b = np.sin(v / (H if d % 2 == 0 else W) * math.pi) * .10; return (u / n * .80 + (q - .5) * .20 - b + .10).astype(np.float32)
 _fr = {}

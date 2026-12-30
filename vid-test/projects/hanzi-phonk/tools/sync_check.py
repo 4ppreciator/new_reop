@@ -26,7 +26,7 @@ d = np.array([r[3] for r in rows]); kd = np.array([r[3] for r in rows if r[5]])
 print(f"{Path(src).name}: 영상 {len(I)}프레임 {pts[-1]+1/60:.3f}초, 소리 {len(a)/SR:.3f}초")
 for nm, x in (("박·킥", kd), ("박·킥·클랩 전체", d)):
     print(f"  {nm} {len(x)}개: 평균 크기 {np.abs(x).mean():.1f}ms, 가운데값 {np.median(x):+.1f}ms, 최대 {np.abs(x).max():.1f}ms, 반 프레임(8.4ms) 이내 {100*(np.abs(x)<=8.4).mean():.0f}%, 1프레임(16.7ms) 이내 {100*(np.abs(x)<=16.7).mean():.0f}%")
-print("  벗어난 타격:", [(r[0], round(r[3])) for r in rows if abs(r[3]) > 16.7], " 화면 변화가 작은 타격:", [s for s in sorted(set(S.KICK + S.TICK[:7])) if s not in [r[0] for r in rows]])
+print("  벗어난 타격:", [(r[0], round(r[3])) for r in rows if abs(r[3]) > 16.7], " 그림이 반응하지 않은 타격:", [s for s in sorted(set(S.KICK + S.CLAP + S.TICK[:7])) if s not in [r[0] for r in rows]])
 # 전체를 통째로 밀어 봤을 때 가장 잘 맞는 어긋남
 n = len(D); on = np.zeros(n * 4)
 for r in rows: on[int(round(r[1] * 240))] += 1

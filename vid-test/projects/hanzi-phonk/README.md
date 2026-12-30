@@ -1,6 +1,10 @@
 # 车 (chē) × phonk
 
-중국어 한 글자를 phonk 비트에 맞춰 소개하는 41초 세로 영상(1080×1920, 60fps). 내용과 소리는 하나이고 그림 스타일만 셋이다: 먹, 네온 밤거리, 스위스 그래픽.
+중국어 한 글자를 phonk 비트에 맞춰 소개하는 41초 세로 영상(1080×1920, 60fps). 내용과 소리는 하나이고 그림 스타일만 셋이다.
+
+| A 먹 | B 네온 밤거리 | C 스위스 그래픽 |
+|---|---|---|
+| ![먹](posters/ink.jpg) | ![네온 밤거리](posters/neon.jpg) | ![스위스 그래픽](posters/swiss.jpg) |
 
 ```bash
 pip install -r requirements.txt          # 리눅스에서 skia 가 안 열리면 apt install libegl1 libgl1

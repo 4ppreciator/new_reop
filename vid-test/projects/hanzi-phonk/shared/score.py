@@ -16,6 +16,7 @@ N = fr(END)
 KICK = [-36] + [b * 16 + q for b in range(12) for q in (0, 4, 8, 12) if (b, q) not in ((3, 8), (3, 12), (7, 8), (7, 12), (11, 8), (11, 12))] + [58, 119, 121, 122, 123, 183, 185, 186, 187, 192]
 KICK.sort()
 CLAP = [b * 16 + q for b in range(12) for q in ((0, 3, 6, 10, 12) if b == 3 else (0, 3, 6, 12) if b in (7, 11) else (0, 3, 6, 10, 12, 14))]
+SNARE = [s for s in CLAP if s not in KICK]   # 킥 사이에서 따로 들리는 클랩
 TICK = list(range(-32, 0, 4))                # 빌드업에서 박마다 나는 소리
 PLUCK = [-31, -30, -29]                      # 빌드업 첫머리의 세 번 튕김
 
@@ -49,6 +50,8 @@ def last(f, hits):                           # 최근 타격 (없으면 None)
         if f >= fr(s): r = s
         else: break
     return r
+def clap(f, tau=2.8):                        # 킥과 겹치지 않는 클랩의 (여운, 방향). 킥은 앞뒤로 '쿵', 클랩은 옆으로 '탁'
+    s = last(f, SNARE); return (0., 1) if s is None else (decay(f, s, tau), 1 if SNARE.index(s) % 2 else -1)
 def lerp(a, b, t): return a + (b - a) * t
 def mix(c1, c2, t): return tuple(lerp(a, b, t) for a, b in zip(c1, c2))
 

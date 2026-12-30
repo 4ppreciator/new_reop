@@ -1,6 +1,6 @@
 """네온 밤거리: 비 오는 골목의 벽 하나. 카메라가 마디 첫 박마다 다음 간판에 휙 내려앉고, 간판은 킥에 맞춰 한 관씩 켜진다."""
 from neonlib import *
-from score import fr, at, arrive, decay, pulse, last, lerp, clamp, KICK, CLAP, TICK, FPS
+from score import fr, at, arrive, decay, pulse, last, clap, lerp, clamp, KICK, CLAP, TICK, FPS
 CW, CAP, C2 = 118, 300, 432                                      # 제목 크기와 두 줄의 기준선
 ORG, TUR = "#e08a5c", "#8fe9e0"                                  # 획 안쪽에 칠한 면
 def tw(t, size): return twidth(t, "T", size, 0)
@@ -266,13 +266,13 @@ def sparks(f, to):                                                # 화면 위�
 
 _out = np.zeros((H, W, 3), np.uint8)
 def draw(f):
-    v = cam(f); nxt = cam(f + 1); vel = (nxt - v)[:2] if (f + 1) not in CUT else np.zeros(2); k, sg = punch(f); over = clamp((f - fr(-4)) / (fr(0) - 6 - fr(-4))) if f < fr(0) - 6 else 0; r = np.random.default_rng(f)
-    z = math.exp(v[2]) * (1 + .030 * k) * (1 + .22 * over ** 2.4); jx, jy = (r.uniform(-1, 1, 2) * 13 * over) + (0, 9 * k); rot = math.radians(v[3] + .55 * sg * k); cx, cy = v[0] + jx, v[1] + jy; co, si = math.cos(rot), math.sin(rot); hw, hh = W / 2 / z, H / 2 / z; ex, ey = abs(hw * co) + abs(hh * si) + 4, abs(hw * si) + abs(hh * co) + 4
+    v = cam(f); nxt = cam(f + 1); vel = (nxt - v)[:2] if (f + 1) not in CUT else np.zeros(2); k, sg = punch(f); cl, cs = clap(f); over = clamp((f - fr(-4)) / (fr(0) - 6 - fr(-4))) if f < fr(0) - 6 else 0; r = np.random.default_rng(f)
+    z = math.exp(v[2]) * (1 + .030 * k) * (1 + .22 * over ** 2.4); jx, jy = (r.uniform(-1, 1, 2) * 13 * over) + (16 * cs * cl, 9 * k); rot = math.radians(v[3] + .55 * sg * k + .5 * cs * cl); cx, cy = v[0] + jx, v[1] + jy; co, si = math.cos(rot), math.sin(rot); hw, hh = W / 2 / z, H / 2 / z; ex, ey = abs(hw * co) + abs(hh * si) + 4, abs(hw * si) + abs(hh * co) + 4
     x0, y0, x1, y1 = [int(math.floor(q / 4)) * 4 for q in (cx - ex, cy - ey, cx + ex + 4, cy + ey + 4)]; img = np.zeros((y1 - y0, x1 - x0, 3), np.float32); hz = np.zeros(((y1 - y0) // 4, (x1 - x0) // 4, 3), np.float32)
     for n, (gx, gy, _) in CELL.items():
         X, Y = gx * WW, gy * WH; a, b, l, g = max(y0, Y), min(y1, Y + WH), max(x0, X), min(x1, X + WW)
         if a >= b or l >= g: continue
-        sn = sign(n); lv = LV[n](f); q = 1 + .16 * k
+        sn = sign(n); lv = LV[n](f); q = 1 + .16 * k + .34 * cl
         if q > 1.004: lv = {m: (u[0] * q, u[1]) if isinstance(u, tuple) else u * q for m, u in lv.items()}
         img[a - y0:b - y0, l - x0:g - x0] = sn.shot(lv, l - X, a - Y, g - X, b - Y, f, min(1.5, k)); sn.haze(lv, hz, (y0 - Y) // 4, (x0 - X) // 4)
     m = .5 * np.abs(vel)
@@ -280,9 +280,9 @@ def draw(f):
     A = np.array([[z * co, z * si, W / 2 - z * (co * (cx - x0) + si * (cy - y0))], [-z * si, z * co, H / 2 - z * (-si * (cx - x0) + co * (cy - y0))]]); B = A.copy(); B[:, :2] *= 4; B[:, 2] += A[:, :2] @ [1.5, 1.5]
     img = cv2.warpAffine(img, A, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); hz = cv2.warpAffine(hz, B, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); to = lambda x, y: (z * (co * (x - cx) + si * (y - cy)) + W / 2, z * (-si * (x - cx) + co * (y - cy)) + H / 2)
     for o, c, g in sparks(f, to): t = (o.astype(np.float32) / 255) ** 1.6; g2 = cv2.resize(cv2.GaussianBlur(cv2.resize(t, (W // 4, H // 4), interpolation=cv2.INTER_AREA), (0, 0), 5), (W, H)); img += (t[..., None] * g + g2[..., None] * 1.6) * np.array(lin(c), np.float32)
-    ex_ = 1 + .9 * over ** 2 + 1.5 * decay(f, 0, 2.2) + .7 * decay(f, 192, 2.6) + .10 * min(1.5, k); fl = .07 * decay(f, 0, 2.) + .03 * decay(f, 192, 2.)
+    ex_ = 1 + .9 * over ** 2 + 1.5 * decay(f, 0, 2.2) + .7 * decay(f, 192, 2.6) + .10 * min(1.5, k) + .20 * cl; fl = .07 * decay(f, 0, 2.) + .03 * decay(f, 192, 2.)
     if fl > .003: img += np.array([.9, 1., .85], np.float32) * fl
     if f > fr(219) - 40: ex_ *= clamp((fr(219) - f) / 40) ** 1.2
-    if k > .5: c = 3; img[:, :-c, 2] = img[:, c:, 2].copy(); img[:, c:, 0] = img[:, :-c, 0].copy()            # 세게 맞은 프레임만 색이 살짝 갈라진다
+    if k > .5 or cl > .6: c = 3; img[:, :-c, 2] = img[:, c:, 2].copy(); img[:, c:, 0] = img[:, :-c, 0].copy()            # 세게 맞은 프레임만 색이 살짝 갈라진다
     q = lambda a, h, v, u: a.reshape(a.shape[0], -1)[(-int(f * v)) % h:][:H]; ny, nx = (f * 97) & 255, ((f * 71) & 255) * 3
     grade(img.reshape(H, -1), hz.reshape(H, -1), q(RA, 2200, 104, 0), q(RB, 1950, 63, 0), VIG, NOISE[ny:ny + H, nx:nx + W * 3], np.float32(ex_), np.float32(1 / 255), _out.reshape(H, -1)); return _out

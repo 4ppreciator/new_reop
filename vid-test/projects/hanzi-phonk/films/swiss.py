@@ -1,17 +1,18 @@
 """스위스 그래픽: 종이·검정·빨강 하나. 빨간 막대 하나가 획 → 성조 기호 → 1성 선 → 수레 축으로 끝까지 이어진다."""
 from common import *
-from score import fr, at, arrive, decay, pulse, lerp, clamp, snap, mix, KICK, CLAP, TICK, STEP, FPS
+from score import fr, at, arrive, decay, pulse, clap, lerp, clamp, snap, mix, KICK, CLAP, TICK, STEP, FPS
 import cv2
 PAGE, INK, RED, WHITE, G1, G2 = (235, 234, 230), (14, 14, 14), (229, 9, 20), (255, 255, 255), (205, 203, 197), (58, 58, 58)
 buf = np.zeros((H, W, 4), np.uint8); surf = skia.Surface(buf, skia.kBGRA_8888_ColorType); c = surf.getCanvas()
 CX, CY, CS = 60, 520, 960                                  # 글자 상자
 
 def T(t, x, y, fn, size, colr, a=1., align="l", track=-.02): return text(c, t, x, y, fn, size, paint(colr, a), align, track)
-def rect(x0, y0, x1, y1, colr): c.drawRect(skia.Rect(x0, y0, x1, y1), paint(colr))
+BL = 60                                                     # 화면 끝까지 닿는 면은 조금 더 넓게(지면이 옆으로 튈 때 틈이 안 보이게)
+def rect(x0, y0, x1, y1, colr): c.drawRect(skia.Rect(x0 - BL if x0 <= 0 else x0, y0, x1 + BL if x1 >= W else x1, y1), paint(colr))
 def rise(t, x, y, fn, size, colr, f, s, d=8, align="l"):      # 기준선 아래에서 솟아올라 박자에 멈춘다
     p = arrive(f, s, d, "in")
     if p <= 0: return
-    c.save(); c.clipRect(skia.Rect(0, y - size * .93, W, y + size * .2)); T(t, x, y + (1 - p) * size * 1.15, fn, size, colr, 1, align); c.restore()
+    c.save(); c.clipRect(skia.Rect(-BL, y - size * .93, W + BL, y + size * .2)); T(t, x, y + (1 - p) * size * 1.15, fn, size, colr, 1, align); c.restore()
 def glyph(strokes, x, y, size, prog, colors, thin=None):
     c.save(); c.translate(x, y); c.scale(size / 1000, size / 1000)
     for i, st in enumerate(strokes):
@@ -92,7 +93,7 @@ def sc_race(f):                                             # 16 … 32  획수 
     if col_ < .5: T("한국", 770, 330, "K", 76, INK); T("수레 차", 770, 404, "B", 54, INK); T(str(na), 752, 800, "K", 420, INK, 1, "l", -.04); T("획" if na < 7 else "획 끝", 770, 905, "K", 80, INK)
     y0, y1 = lerp(split, 1330, col_), lerp(H, 1356, col_); rect(lerp(0, 60, col_), y0, lerp(W, 1020, col_), y1, b2)
     if col_ < .25:
-        c.save(); c.clipRect(skia.Rect(0, y0, W, y1)); k = decay(f, 22, 4); cam(390, 1330, 1 + .1 * k, 0, 390, 1330)
+        c.save(); c.clipRect(skia.Rect(-BL, y0, W + BL, y1)); k = decay(f, 22, 4); cam(390, 1330, 1 + .1 * k, 0, 390, 1330)
         glyph(JIAN, 40, 985, 690, [arrive(f, s, 5, "in") if s > 16 else 1 for s in B], [WHITE if win or i != nb - 1 else RED for i in range(4)]); c.restore()
         T("중국", 770, 1078, "K", 76, WHITE); T("차", 770, 1152, "B", 54, WHITE); T(str(nb), 752, 1548, "K", 420, WHITE, 1, "l", -.04); T("획 끝!" if win else "획", 770, 1653, "K", 80, WHITE)
     strip(f, INK, G1)
@@ -122,7 +123,7 @@ def sc_sound(f):                                            # 32 … 64
         if f >= fr(33): rise("혀끝을 말아 올려", 60, 336, "K", 100, INK, f, 34)
     else: rise("'체' 말고 '처'", 60, 336, "K", 100, INK, f, 48)
     if fr(48) - 8 <= f < fr(55):                              # 체: 칼로 베인다
-        p = arrive(f, 48, 7, "in"); cut = arrive(f, 51, 6, "lin"); fold = arrive(f, 54, 7, "in"); c.save(); c.translate(0, 1340); c.scale(1, max(.001, 1 - fold)); c.clipRect(skia.Rect(0, -460, W, 520)); T("체", 540, 260 + (1 - p) * 700, "K", 800, INK, 1, "c", 0); c.restore()
+        p = arrive(f, 48, 7, "in"); cut = arrive(f, 51, 6, "lin"); fold = arrive(f, 54, 7, "in"); c.save(); c.translate(0, 1340); c.scale(1, max(.001, 1 - fold)); c.clipRect(skia.Rect(-BL, -460, W + BL, 520)); T("체", 540, 260 + (1 - p) * 700, "K", 800, INK, 1, "c", 0); c.restore()
         if cut > 0: rect(0, 1330, W * cut, 1350, INK if fold > .5 else PAGE)
         if cut > 0: rect(0, 1332, W * cut, 1348, INK)
     if f >= fr(58) - 7: p = arrive(f, 58, 7, "in"); s = 1 + .05 * max(decay(f, 58, 4), decay(f, 60, 4)); c.save(); cam(540, 1340, s, 0, 540, 1340); T("처", 540 + (1 - p) * 1100, 1600, "K", 800, INK, 1, "c", 0); c.restore()
@@ -252,7 +253,7 @@ def sc_poster(f):                                           # 192 …  정리 �
 
 SC = [(-36, sc_open), (-32, sc_build), (0, sc_drop), (16, sc_race), (32, sc_sound), (64, sc_tone), (80, sc_flat), (96, sc_cart), (124, sc_combo), (160, sc_word), (176, sc_train), (192, sc_poster)]
 def draw(f):
-    c.resetMatrix(); c.save(); fn = SC[0][1]
+    c.resetMatrix(); c.save(); q, sq = clap(f); c.translate(18 * sq * q, 0); fn = SC[0][1]
     for s, g in SC:
         if f >= fr(s): fn = g
     fn(f); c.restore(); surf.flushAndSubmit() if hasattr(surf, "flushAndSubmit") else None; return buf
