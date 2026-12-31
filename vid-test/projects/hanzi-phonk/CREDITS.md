@@ -8,4 +8,4 @@
 | 글꼴 | Pretendard, Noto Sans SC, East Sea Dokdo, Ma Shan Zheng | SIL Open Font License 1.1 (`tools/fonts.sh` 로 내려받는다) |
 | 스타일 참고 | [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar)의 ink-wash, neon-tubes, swiss-motion 지침 | 만든 영상에는 표기 의무가 없다. 코드는 새로 썼다 |
 
-그림(수레, 기차, 자동차, 간판, 붓질, 먹 튐)은 모두 이 저장소의 코드로 그렸다.
+그림(수레, 기차, 자동차, 간판, 붓질, 먹 튐, 불꽃, 소화기, 사람, 버스)은 모두 이 저장소의 코드로 그렸다. 발음 검사(`tools/voice_check.py --hear`)에는 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)와 SenseVoice 모델을 쓰며, 영상에는 들어가지 않는다.

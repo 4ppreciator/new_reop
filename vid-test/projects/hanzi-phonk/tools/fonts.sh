@@ -11,7 +11,7 @@ python - <<'PY'
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from fontTools import subset
-C = "车車轮转辆仑专两汽火上扯撤人出门東东！!?chēéěè0123456789"
+C = "车車轮转辆仑专两汽火上扯撤人出门東东灭滅共炎焱燚器公一！!?chēéěè0123456789"
 for w, n in ((900, "Black"), (700, "Bold"), (100, "Thin")):
     f = TTFont("NotoSansSC-VF.ttf"); o = subset.Options(); o.layout_features = []; o.name_IDs = ["*"]
     s = subset.Subsetter(o); s.populate(text=C); s.subset(f); instancer.instantiateVariableFont(f, {"wght": w}).save(f"NSC-{n}.ttf")

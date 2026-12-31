@@ -1,29 +1,13 @@
 """스위스 그래픽: 종이·검정·빨강 하나. 빨간 막대 하나가 획 → 성조 기호 → 1성 선 → 수레 축으로 끝까지 이어진다."""
-from common import *
-from score import fr, at, arrive, decay, pulse, clap, lerp, clamp, snap, mix, KICK, CLAP, TICK, STEP, FPS
-import cv2
-PAGE, INK, RED, WHITE, G1, G2 = (235, 234, 230), (14, 14, 14), (229, 9, 20), (255, 255, 255), (205, 203, 197), (58, 58, 58)
-buf = np.zeros((H, W, 4), np.uint8); surf = skia.Surface(buf, skia.kBGRA_8888_ColorType); c = surf.getCanvas()
+from swisslib import *
 CX, CY, CS = 60, 520, 960                                  # 글자 상자
 
-def T(t, x, y, fn, size, colr, a=1., align="l", track=-.02): return text(c, t, x, y, fn, size, paint(colr, a), align, track)
-BL = 60                                                     # 화면 끝까지 닿는 면은 조금 더 넓게(지면이 옆으로 튈 때 틈이 안 보이게)
-def rect(x0, y0, x1, y1, colr): c.drawRect(skia.Rect(x0 - BL if x0 <= 0 else x0, y0, x1 + BL if x1 >= W else x1, y1), paint(colr))
-def rise(t, x, y, fn, size, colr, f, s, d=8, align="l"):      # 기준선 아래에서 솟아올라 박자에 멈춘다
-    p = arrive(f, s, d, "in")
-    if p <= 0: return
-    c.save(); c.clipRect(skia.Rect(-BL, y - size * .93, W + BL, y + size * .2)); T(t, x, y + (1 - p) * size * 1.15, fn, size, colr, 1, align); c.restore()
 def glyph(strokes, x, y, size, prog, colors, thin=None):
     c.save(); c.translate(x, y); c.scale(size / 1000, size / 1000)
     for i, st in enumerate(strokes):
         if prog[i] > 0: c.drawPath(stroke_path(st, prog[i], thin[i] if thin else 1), paint(colors[i]))
     c.restore()
 def full(strokes, x, y, size, colr): glyph(strokes, x, y, size, [1] * 9, [colr] * 9)
-def cam(x, y, s, r=0, ox=W / 2, oy=960): c.translate(ox, oy); c.rotate(r); c.scale(s, s); c.translate(-x, -y)
-def track(f, keys):                                          # keys: (칸, 걸리는 프레임, 값들) 마지막 프레임이 박자
-    v = np.array(keys[0][2], float)
-    for s, d, w in keys[1:]: v = v + (np.array(w, float) - v) * arrive(f, s, d, "in")
-    return v
 def strip(f, fg, faint):                                    # 맨 위 줄: 지금 몇 박째인지
     s = at(f + 1e-6); b = int(math.floor((s + 64) / 4 + 1e-4)); b = max(b, (S.START + 64) // 4) if f >= 2 else -1
     if b >= 0 and f < fr((b * 4) - 64): b -= 1
@@ -252,8 +236,4 @@ def sc_poster(f):                                           # 192 …  정리 �
     strip(f, WHITE, (240, 110, 110))
 
 SC = [(-36, sc_open), (-32, sc_build), (0, sc_drop), (16, sc_race), (32, sc_sound), (64, sc_tone), (80, sc_flat), (96, sc_cart), (124, sc_combo), (160, sc_word), (176, sc_train), (192, sc_poster)]
-def draw(f):
-    c.resetMatrix(); c.save(); q, sq = clap(f); c.translate(18 * sq * q, 0); fn = SC[0][1]
-    for s, g in SC:
-        if f >= fr(s): fn = g
-    fn(f); c.restore(); surf.flushAndSubmit() if hasattr(surf, "flushAndSubmit") else None; return buf
+draw = film(SC)

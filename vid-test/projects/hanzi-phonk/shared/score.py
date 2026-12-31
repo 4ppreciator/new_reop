@@ -55,6 +55,9 @@ def clap(f, tau=2.8):                        # 킥과 겹치지 않는 클랩의
 def lerp(a, b, t): return a + (b - a) * t
 def mix(c1, c2, t): return tuple(lerp(a, b, t) for a, b in zip(c1, c2))
 
-# ---- 목소리: (이름, 음원, 모음이 시작될 칸) ----
-VOICE = [("che1", 40), ("che1", 58), ("che1", 64), ("che2", 68), ("che3", 72), ("che4", 76), ("che1long", 80),
-         ("lun", 132), ("zhuan", 140), ("liang", 148), ("qiche", 168), ("huoche", 180), ("shangche", 196)]
+# ---- 목소리: 편마다 읽을 글자 {음원: 글자}, 그리고 (음원, 모음이 시작될 칸) ----
+TEXT = {"che": {"che1": "车", "lun": "轮", "zhuan": "转", "liang": "辆", "qiche": "汽车", "huoche": "火车", "shangche": "上车"},
+        "miegong": {"che1": "车", "mie": "灭", "gong": "共", "huo": "火", "qi": "器", "gong1": "公", "miehuoqi": "灭火器"}}
+VOICE = {"che": [("che1", 40), ("che1", 58), ("che1", 64), ("che2", 68), ("che3", 72), ("che4", 76), ("che1long", 80), ("lun", 132), ("zhuan", 140), ("liang", 148), ("qiche", 168), ("huoche", 180), ("shangche", 196)],
+         "miegong": [("mie", 12), ("mie", 58), ("mie", 64), ("mie", 72), ("mie", 80), ("huo", 84), ("qi", 88), ("gong", 108), ("gong", 136), ("gong1", 144), ("gong", 148), ("qi", 152), ("che1", 156),
+                     ("mie", 160), ("gong", 164), ("miehuoqi", 188), ("mie", 196), ("gong", 200)]}
