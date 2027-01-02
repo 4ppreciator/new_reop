@@ -2,3 +2,4 @@
 models/
 tmp/
 node_modules/
+__pycache__/
