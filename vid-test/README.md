@@ -20,3 +20,9 @@
     .venv/bin/rea-video --help
 스킬 본문은 skills/rea-video 에 있고, 위 스크립트가 CLI 와 한국어 OCR 모델을 설치합니다.
 원본: https://github.com/JuneYaooo/rea-video (Apache-2.0)
+
+## mp3-to-mp4 (오디오 → 연출된 세로 영상)
+    /mp3-to-mp4 오디오.mp3            # 또는 오디오를 주며 "이걸로 영상 만들어줘"
+검은 배경에 흰 공이 사람인 테마. 연출 지침은 skills/mp3-to-mp4/references/direction.md 에 있습니다.
+받아둔 모델을 쓰려면 WHISPER_DIR=models, 파이썬은 .venv/bin/python 을 씁니다.
+글꼴 Pretendard (SIL OFL 1.1), 지도 Natural Earth (공공 영역).

@@ -1,0 +1,4 @@
+// 브라우저 열기. Playwright 는 전역 설치본도 찾는다
+import {createRequire} from 'module';import path from 'path';import {execSync} from 'child_process';
+const find=()=>{for(const b of[import.meta.url,path.join(process.cwd(),'x.js'),(()=>{try{return path.join(execSync('npm root -g').toString().trim(),'x.js')}catch{return null}})()])if(b)try{return createRequire(b)('playwright')}catch{}throw Error('playwright 를 찾지 못했다. scripts/setup.sh 를 먼저 부른다')};
+export async function open(dir,q='',n=1){const {chromium}=find(),b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}),P=[];for(let i=0;i<n;i++){const p=await b.newPage();p.on('console',m=>m.type()==='error'&&console.error('화면 오류:',m.text()));await p.goto('file://'+path.resolve(dir,'index.html')+q);await p.waitForFunction('window.ready||window.fail',null,{timeout:60000});const f=await p.evaluate('window.ready?null:window.fail');if(f){console.error('멈춤: '+f);process.exit(1)}P.push(p)}return [b,...P]}

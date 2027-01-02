@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>mp3-to-mp4</title>
+<style>
+@font-face{font-family:Pretendard;font-weight:500;src:url(engine/fonts/Pretendard-Medium.woff2)}
+@font-face{font-family:Pretendard;font-weight:600;src:url(engine/fonts/Pretendard-SemiBold.woff2)}
+html,body{margin:0;background:#111;height:100%}canvas{display:block;height:100vh;margin:auto;background:#000}
+</style><canvas id="c"></canvas>
+<script src="plan.js"></script><script src="engine/core.js"></script><script src="engine/geo.js"></script><script src="art.js"></script><script src="engine/people.js"></script><script src="engine/props.js"></script><script src="engine/maps.js"></script><script src="engine/stage.js"></script><script src="film.js"></script>
+<script>
+// 미리보기: 이 파일을 열고 화면을 누르면 소리와 함께 재생된다. ?t=12.3 은 그 순간의 정지 화면
+const q=new URLSearchParams(location.search);
+document.fonts.load('500 40px Pretendard','가').then(()=>document.fonts.load('600 40px Pretendard','가')).then(()=>assetsReady).then(()=>{
+  const miss=PLAN.scenes.filter(s=>!SCENES.some(q=>q.id===s.id)).map(s=>s.id);if(miss.length)throw Error('film.js 에 없는 장면: '+miss.join(', '));
+  frame(+(q.get('t')||0));window.ready=true;let au=null;
+  document.body.onclick=()=>{if(!au){au=new Audio('mix.wav');au.loop=true;au.play();(function loop(){frame(au.currentTime);requestAnimationFrame(loop)})()}else au.paused?au.play():au.pause()}
+}).catch(e=>{window.fail=e.message;console.error(e)});
+window.addEventListener('error',e=>{window.fail=window.fail||`${e.message} (${(e.filename||'').split('/').pop()}:${e.lineno})`});
+</script></html>
